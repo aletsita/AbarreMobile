@@ -80,12 +80,12 @@ export default function Inventory() {
           <HeroHeader title="Inventario" />
 
           {/* Buscador, encimado al encabezado */}
-          <div className="inv-tools">
+          <div className="m-search-wrap">
             <IonSearchbar
               value={text}
               onIonInput={(e) => setText(e.detail.value ?? '')}
               placeholder="Nombre, código o categoría"
-              className="inv-search"
+              className="m-search"
               searchIcon={searchOutline}
               showClearButton="always"
             />

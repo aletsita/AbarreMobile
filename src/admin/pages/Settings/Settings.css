@@ -1,4 +1,4 @@
-.set-avatar { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--t-primary-bg); color: var(--ion-color-primary); font-size: 26px; flex-shrink: 0; }
+.set-avatar { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 18px; background: var(--t-primary-bg); color: var(--ion-color-primary); font-size: 26px; flex-shrink: 0; }
 .set-avatar.is-off { background: var(--t-surface-2); color: var(--t-muted); }
 
 .set-install { display: flex; align-items: center; gap: 12px; }
@@ -18,16 +18,16 @@
 .set-status.is-off { color: var(--t-muted); }
 .set-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 
-.set-theme { --background: var(--t-surface-2); border-radius: var(--t-radius-sm); padding: 3px; }
+.set-theme { --background: var(--t-surface-3); border-radius: 999px; padding: 4px; }
 .set-theme ion-segment-button {
   --indicator-color: transparent;
   --background-checked: var(--t-surface);
   --color: var(--t-muted);
   --color-checked: var(--ion-color-primary);
-  --border-radius: 6px;
-  min-height: 46px;
+  --border-radius: 999px;
+  min-height: 44px;
   min-width: 0;
-  border-radius: 6px;
+  border-radius: 999px;
   font-weight: 650;
   font-size: 0.86rem;
 }
@@ -38,17 +38,22 @@
 .set-server ion-icon { font-size: 17px; }
 .set-server strong { color: var(--ion-text-color); overflow-wrap: anywhere; }
 /* En pantallas angostas el ícono se oculta para que «Automático» quepa completo */
-@media (max-width: 420px) {
+@media (max-width: 560px) {
   .set-theme ion-icon { display: none; }
   .set-theme ion-segment-button { --padding-start: 4px; --padding-end: 4px; font-size: 0.84rem; }
 }
 
-/* Encabezado con la persona que usa el celular */
-.set-me { display: flex; align-items: center; gap: 16px; margin-top: 4px; padding: 22px 20px; border-radius: var(--t-radius-lg); background: var(--t-brand-gradient); color: var(--t-on-hero); box-shadow: var(--t-shadow-lift); }
-.set-me-avatar { display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--t-hero-chip); border: 2px solid rgba(255, 255, 255, 0.35); font-size: 1.3rem; font-weight: 800; }
-.set-me-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.set-me-info strong { font-size: 1.2rem; font-weight: 800; overflow-wrap: anywhere; }
-.set-me-info span { align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: var(--t-hero-chip); font-size: 0.78rem; font-weight: 700; }
+/* Quién usa el celular: tarjeta translúcida dentro del encabezado azul */
+.set-me { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 12px 14px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 20px; background: rgba(255, 255, 255, 0.14); color: #fff; }
+.set-me-avatar { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 14px; background: #fff; color: #123f8c; font-family: var(--t-display); font-size: 17px; font-weight: 700; }
+.set-me-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.set-me-info strong { overflow: hidden; font-family: var(--t-display); font-size: 18px; line-height: 24px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.set-me-info span { overflow: hidden; font-size: 13px; line-height: 18px; font-weight: 600; color: #dce6f8; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Cuerpo: secciones con rótulo y tarjetas blancas */
+.set-body { padding: 8px 16px 24px; }
+.set-body .section-title { margin: 24px 4px 10px; font-size: 12px; letter-spacing: 0.1em; }
+.set-body .card { padding: 16px 18px; }
 
 .set-phone-head { display: flex; align-items: center; gap: 14px; }
 .set-facts { margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--t-border); }
@@ -58,3 +63,4 @@
 .set-sync .sync-chip, .set-sync > :first-child { margin: 0; }
 .set-theme-card { padding: 8px; }
 .set-logout { margin-top: 24px; }
+.set-body ion-button.btn-lg { --border-radius: 16px; }

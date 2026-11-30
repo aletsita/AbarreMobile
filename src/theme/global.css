@@ -4,9 +4,11 @@ body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; 
 :focus-visible { outline: 2px solid var(--ion-color-primary); outline-offset: 2px; }
 
 h1, h2, h3 { letter-spacing: -0.015em; }
+/* Títulos y números en Poppins, como en la web */
+h1, h2, ion-title { font-family: var(--t-display); }
 
 ion-toolbar { --min-height: 58px; }
-ion-title { font-weight: 700; font-size: 1.1rem; letter-spacing: -0.015em; }
+ion-title { font-weight: 700; font-size: 1.1rem; letter-spacing: -0.01em; color: var(--t-ink); }
 .app-header ion-toolbar { --background: var(--t-surface); --border-width: 0 0 1px; --border-color: var(--t-border); }
 /* Botón de regresar circular, gris muy claro */
 .app-header ion-back-button {
@@ -38,14 +40,15 @@ ion-button.button-disabled.ion-color[fill='solid'] { --ion-color-base: var(--t-s
 ion-button[fill='outline'] { --border-width: 1.5px; --border-color: var(--t-border-strong); --color: var(--t-ink); --background-hover: var(--t-surface-2); }
 ion-button[fill='outline'][color] { --border-color: currentColor; --color: var(--ion-color-base); }
 ion-button.btn-xl {
-  height: 54px;
-  --border-radius: 999px;
+  height: 56px;
+  --border-radius: 18px;
   font-size: 1rem;
   font-weight: 700;
   margin: 0;
 }
 ion-button.btn-lg {
-  height: 46px;
+  height: 48px;
+  --border-radius: 16px;
   font-size: 0.94rem;
   font-weight: 600;
   margin: 0;
@@ -75,10 +78,11 @@ kbd {
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .row { display: flex; align-items: center; gap: 8px; }
 
+/* Tarjetas como en la web: blancas, sin borde, radio 24 y sombra suave */
 .card {
   background: var(--t-surface);
-  border: 1px solid var(--t-border);
-  border-radius: var(--t-radius);
+  border: 0;
+  border-radius: var(--t-radius-lg);
   box-shadow: var(--t-shadow);
   padding: 16px;
 }
@@ -95,7 +99,7 @@ kbd {
 
 .card > .section-title:first-child { margin-top: 0; }
 
-.money { font-variant-numeric: tabular-nums; font-weight: 650; letter-spacing: -0.01em; }
+.money { font-family: var(--t-display); font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -0.01em; }
 .muted { color: var(--t-muted); }
 
 .action-footer ion-toolbar {

@@ -3,26 +3,6 @@
    la tarjeta de filas (.m-rows) y el estado vacío vienen de HeroHeader.css. */
 .inv-page { padding-bottom: 96px; } /* espacio para el botón flotante: no tapa el precio de la última fila */
 
-/* ---------- Buscador (IonSearchbar) ---------- */
-.inv-tools { position: relative; z-index: 2; margin: -28px 16px 0; }
-.inv-search { padding: 0; }
-.inv-search {
-  --background: var(--m-surface);
-  --border-radius: 999px;
-  --box-shadow: var(--m-shadow);
-  --icon-color: var(--m-blue);
-  --placeholder-color: var(--m-placeholder);
-  --placeholder-opacity: 1;
-  --color: var(--m-ink);
-  --clear-button-color: var(--m-placeholder);
-  min-height: 56px;
-}
-.inv-search .searchbar-input-container { height: 56px; border-radius: 999px; }
-.inv-search .searchbar-input { height: 56px; min-height: 56px; padding-inline-start: 54px !important; padding-inline-end: 52px !important; font-size: 16px !important; font-weight: 500; line-height: 24px; }
-.inv-search .searchbar-search-icon { left: 20px !important; width: 22px; height: 22px; }
-.inv-search .searchbar-clear-button { right: 6px !important; width: 44px; height: 44px; border-radius: 999px; }
-.inv-search .searchbar-clear-icon { width: 22px; height: 22px; }
-.inv-search.searchbar-has-focus .searchbar-input-container { box-shadow: var(--m-shadow), 0 0 0 2px var(--m-bg), 0 0 0 4px var(--m-blue); }
 
 /* ---------- Escanear y Agregar ---------- */
 .inv-actions { display: flex; gap: 12px; margin: 16px 16px 0; }
