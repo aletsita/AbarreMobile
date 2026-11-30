@@ -1,6 +1,6 @@
 import { IonBadge, IonIcon, IonLabel, IonRouterOutlet, IonTabBar, IonTabButton, IonTabs } from '@ionic/react';
 import { cubeOutline, receiptOutline, scanOutline, settingsOutline, timeOutline } from 'ionicons/icons';
-import { Route } from 'react-router-dom';
+import { Route, useLocation } from 'react-router-dom';
 import { ACTIVE_STATUSES } from '../data/pickup';
 import { useApp } from './context/AppContext';
 import Inventory from './pages/Inventory/Inventory';
@@ -13,6 +13,8 @@ export default function MobileTabs() {
   const { pending, orders } = useApp();
   // Pedidos que este celular puede mover ahora (los que esperan al cliente no cuentan)
   const toDo = orders.filter((o) => ACTIVE_STATUSES.includes(o.status) && !o.issue).length;
+  const { pathname } = useLocation();
+  const current = (href: string) => (pathname.startsWith(href) ? 'page' : undefined);
 
   return (
     <IonTabs>
@@ -25,25 +27,25 @@ export default function MobileTabs() {
       </IonRouterOutlet>
 
       <IonTabBar slot="bottom">
-        <IonTabButton tab="escaner" href="/movil/escaner">
+        <IonTabButton tab="escaner" href="/movil/escaner" aria-current={current('/movil/escaner')}>
           <IonIcon icon={scanOutline} />
           <IonLabel>Escanear</IonLabel>
         </IonTabButton>
-        <IonTabButton tab="inventario" href="/movil/inventario">
+        <IonTabButton tab="inventario" href="/movil/inventario" aria-current={current('/movil/inventario')}>
           <IonIcon icon={cubeOutline} />
           <IonLabel>Inventario</IonLabel>
         </IonTabButton>
-        <IonTabButton tab="pedidos" href="/movil/pedidos">
+        <IonTabButton tab="pedidos" href="/movil/pedidos" aria-current={current('/movil/pedidos')}>
           <IonIcon icon={receiptOutline} />
           <IonLabel>Pedidos</IonLabel>
-          {toDo > 0 && <IonBadge color="danger">{toDo}</IonBadge>}
+          {toDo > 0 && <IonBadge className="tab-badge is-danger">{toDo}</IonBadge>}
         </IonTabButton>
-        <IonTabButton tab="enviados" href="/movil/enviados">
+        <IonTabButton tab="enviados" href="/movil/enviados" aria-current={current('/movil/enviados')}>
           <IonIcon icon={timeOutline} />
           <IonLabel>Actividad</IonLabel>
-          {pending.length > 0 && <IonBadge color="warning">{pending.length}</IonBadge>}
+          {pending.length > 0 && <IonBadge className="tab-badge is-warning">{pending.length}</IonBadge>}
         </IonTabButton>
-        <IonTabButton tab="ajustes" href="/movil/ajustes">
+        <IonTabButton tab="ajustes" href="/movil/ajustes" aria-current={current('/movil/ajustes')}>
           <IonIcon icon={settingsOutline} />
           <IonLabel>Ajustes</IonLabel>
         </IonTabButton>

@@ -112,3 +112,20 @@
   cursor: pointer;
 }
 .bsearch-missing ion-icon { font-size: 18px; }
+
+/* Botón «Enviar código» (opcional): hace lo mismo que Enter */
+.bsearch-kb span { font: inherit; font-size: 15px; font-weight: 600; }
+.bsearch-send {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+.bsearch-send:disabled { opacity: 0.5; cursor: default; }

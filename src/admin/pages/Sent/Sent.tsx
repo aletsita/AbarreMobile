@@ -1,7 +1,7 @@
 import { IonButton, IonContent, IonIcon, IonLabel, IonPage, IonSegment, IonSegmentButton, useIonToast } from '@ionic/react';
-import { archiveOutline, createOutline, cubeOutline, paperPlaneOutline, receiptOutline, scanOutline, trashOutline } from 'ionicons/icons';
+import { archiveOutline, createOutline, cubeOutline, paperPlaneOutline, receiptOutline, scanOutline, timeOutline, trashOutline } from 'ionicons/icons';
 import { useState } from 'react';
-import { AppHeader } from '../../../components/AppHeader';
+import { HeroHeader } from '../../../components/HeroHeader';
 import { EmptyState } from '../../../components/EmptyState';
 import { ProductThumb } from '../../../components/ProductThumb';
 import { SyncBadge } from '../../components/SyncBadge';
@@ -68,118 +68,124 @@ export default function Sent() {
   };
 
   return (
-    <IonPage>
-      <AppHeader title="Actividad">
-        <div className="sent-tabs">
-          <IonSegment value={section} onIonChange={(e) => setSection(e.detail.value as Section)} aria-label="Sección">
-            <IonSegmentButton value="envios">
-              <IonLabel>A la caja · {mine.length}</IonLabel>
-            </IonSegmentButton>
-            <IonSegmentButton value="productos">
-              <IonLabel>Productos · {productActivity.length}</IonLabel>
-            </IonSegmentButton>
-            <IonSegmentButton value="pedidos">
-              <IonLabel>Pedidos · {orderActivity.length}</IonLabel>
-            </IonSegmentButton>
-          </IonSegment>
-        </div>
-      </AppHeader>
-      <IonContent>
-        <div className="page-pad is-narrow stack">
-          <SyncPendingChip />
+    <IonPage className="m-screen">
+      <IonContent className="m-screen">
+        <div className="m-col">
+          <HeroHeader title="Actividad" />
 
-          {section === 'envios' &&
-            (mine.length === 0 ? (
-              <EmptyState
-                art="cart"
-                title="Aún no envías productos"
-                text="Lo que escanees en modo Vender aparecerá aquí y en la cuenta de la caja."
-                action={
+          {/* Pestañas, encimadas al encabezado */}
+          <div className="m-segbar sent-tabs">
+            <IonSegment value={section} onIonChange={(e) => setSection(e.detail.value as Section)} aria-label="Sección" scrollable>
+              <IonSegmentButton value="envios">
+                <IonLabel>A la caja · {mine.length}</IonLabel>
+              </IonSegmentButton>
+              <IonSegmentButton value="productos">
+                <IonLabel>Productos · {productActivity.length}</IonLabel>
+              </IonSegmentButton>
+              <IonSegmentButton value="pedidos">
+                <IonLabel>Pedidos · {orderActivity.length}</IonLabel>
+              </IonSegmentButton>
+            </IonSegment>
+          </div>
+
+          <div className="sent-sync">
+            <SyncPendingChip />
+          </div>
+
+          <div className="sent-body stack">
+            {section === 'envios' &&
+              (mine.length === 0 ? (
+                <div className="m-empty">
+                  <span className="m-empty-icon"><IonIcon icon={timeOutline} aria-hidden="true" /></span>
+                  <h2>Aún no envías productos</h2>
+                  <p>Lo que escanees en modo Vender aparecerá aquí y en la cuenta de la caja.</p>
                   <IonButton className="btn-lg" color="secondary" routerLink="/movil/escaner" routerDirection="root">
                     <IonIcon slot="start" icon={scanOutline} />
                     Ir a escanear
                   </IonButton>
-                }
-              />
-            ) : (
-              <>
-                <section className="card sent-summary">
-                  <div>
-                    <span className="muted">Esperando cobro en {store.register}</span>
-                    <strong className="money">{money(total)}</strong>
-                  </div>
-                  <span className="sent-count">{pieces} {pieces === 1 ? 'pieza' : 'piezas'}</span>
-                </section>
+                </div>
+              ) : (
+                <>
+                  <section className="sent-summary">
+                    <div>
+                      <span>Esperando cobro en {store.register}</span>
+                      <strong>{money(total)}</strong>
+                    </div>
+                    <span className="sent-count">{pieces} {pieces === 1 ? 'pieza' : 'piezas'}</span>
+                  </section>
 
-                <section>
-                  <h2 className="section-title">Enviados a la caja</h2>
-                  <ul className="sent-list">
-                    {mine.map((s) => (
-                      <li key={s.id} className={`sent-row is-${s.status}`}>
-                        <ProductThumb product={s.product} size={38} />
-                        <span className="sent-info">
-                          <strong>{s.qty} × {s.product.name}</strong>
-                          <span className="muted sent-meta">
-                            {time(new Date(s.at).toISOString())} <SentPill status={s.status} />
-                          </span>
-                          {sentTo(s) && (
-                            <span className="sent-to">
-                              <IonIcon icon={receiptOutline} aria-hidden="true" /> {sentTo(s)}
+                  <section>
+                    <h2 className="sent-label">Enviados a la caja</h2>
+                    <ul className="m-rows">
+                      {mine.map((s) => (
+                        <li key={s.id} className={`m-row sent-row is-${s.status}`}>
+                          <ProductThumb product={s.product} size={52} />
+                          <span className="m-row-text">
+                            <strong className="m-row-name">{s.qty} × {s.product.name}</strong>
+                            <span className="m-row-meta">
+                              {time(new Date(s.at).toISOString())} <SentPill status={s.status} />
                             </span>
-                          )}
-                        </span>
-                        <span className="money sent-amount">{money(s.qty * s.product.price)}</span>
-                        {(s.status === 'en-caja' || s.status === 'pendiente') && (
-                          <button type="button" className="sent-remove" onClick={() => onRemove(s.id, s.product.name)} aria-label={`Quitar ${s.product.name}`}>
-                            <IonIcon icon={trashOutline} />
-                          </button>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              </>
-            ))}
+                            {sentTo(s) && (
+                              <span className="m-row-meta sent-to">
+                                <IonIcon icon={receiptOutline} aria-hidden="true" /> {sentTo(s)}
+                              </span>
+                            )}
+                          </span>
+                          <span className="sent-end">
+                            <span className="m-row-price">{money(s.qty * s.product.price)}</span>
+                            {(s.status === 'en-caja' || s.status === 'pendiente') && (
+                              <button type="button" className="sent-remove" onClick={() => onRemove(s.id, s.product.name)} aria-label={`Quitar ${s.product.name}`}>
+                                <IonIcon icon={trashOutline} />
+                              </button>
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                </>
+              ))}
 
-          {section === 'productos' && (
-            <>
-              {productPending.length > 0 && (
-                <section>
-                  <h2 className="section-title">Por subir a la caja</h2>
-                  <ul className="sent-list">
-                    {productPending.map((p) => (
-                      <li key={p.id} className="sent-row is-pending">
-                        <span className="sent-icon"><IonIcon icon={PENDING_ICON[p.kind]} /></span>
-                        <span className="sent-info">
-                          <strong>{p.title}</strong>
-                          <span className="muted">{p.detail} · {time(new Date(p.at).toISOString())}</span>
-                        </span>
-                        <SyncBadge state={p.status} compact />
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-              {productActivity.length === 0 ? (
-                <EmptyState art="box" title="Sin cambios de productos" text="Cuando edites un producto, des de alta uno nuevo o sumes inventario, aparecerá aquí." />
+            {section === 'productos' && (
+              <>
+                {productPending.length > 0 && (
+                  <section>
+                    <h2 className="section-title">Por subir a la caja</h2>
+                    <ul className="sent-list">
+                      {productPending.map((p) => (
+                        <li key={p.id} className="sent-row is-pending">
+                          <span className="sent-icon"><IonIcon icon={PENDING_ICON[p.kind]} /></span>
+                          <span className="sent-info">
+                            <strong>{p.title}</strong>
+                            <span className="muted">{p.detail} · {time(new Date(p.at).toISOString())}</span>
+                          </span>
+                          <SyncBadge state={p.status} compact />
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+                {productActivity.length === 0 ? (
+                  <EmptyState art="box" title="Sin cambios de productos" text="Cuando edites un producto, des de alta uno nuevo o sumes inventario, aparecerá aquí." />
+                ) : (
+                  <section>
+                    <h2 className="section-title">Productos editados e inventario</h2>
+                    <ActivityList items={productActivity} />
+                  </section>
+                )}
+              </>
+            )}
+
+            {section === 'pedidos' &&
+              (orderActivity.length === 0 ? (
+                <EmptyState art="cart" title="Sin pedidos todavía" text="Los pedidos que prepares o entregues desde este celular aparecerán aquí." />
               ) : (
                 <section>
-                  <h2 className="section-title">Productos editados e inventario</h2>
-                  <ActivityList items={productActivity} />
+                  <h2 className="section-title">Pedidos que atendiste</h2>
+                  <ActivityList items={orderActivity} />
                 </section>
-              )}
-            </>
-          )}
-
-          {section === 'pedidos' &&
-            (orderActivity.length === 0 ? (
-              <EmptyState art="cart" title="Sin pedidos todavía" text="Los pedidos que prepares o entregues desde este celular aparecerán aquí." />
-            ) : (
-              <section>
-                <h2 className="section-title">Pedidos que atendiste</h2>
-                <ActivityList items={orderActivity} />
-              </section>
-            ))}
+              ))}
+          </div>
         </div>
       </IonContent>
     </IonPage>

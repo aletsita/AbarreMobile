@@ -1,0 +1,139 @@
+/* ---------- Pantallas del celular con encabezado azul (Escáner y Actividad) ----------
+   Columna de 480 px como máximo, centrada; fondo plano a los lados. Los tokens van en .m-screen y se
+   ajustan al modo oscuro más abajo. */
+.m-screen {
+  --m-blue: #123f8c;
+  --m-blue-hover: #0e3370;
+  --m-blue-soft: #e8eef8;
+  --m-ink: #0e2547;
+  --m-bg: #f4f6fa;
+  --m-surface: #ffffff;
+  --m-border: #e5e8ef;
+  --m-divider: #f4f6fa;
+  --m-muted: #5f6672;
+  --m-placeholder: #9aa3b2;
+  --m-ok-bg: #e3f3e8;
+  --m-ok-text: #166534;
+  --m-warn-bg: #fff4d6;
+  --m-warn-text: #7a4b00;
+  --m-danger: #c62828;
+  --m-shadow: 0 10px 24px rgba(14, 37, 71, 0.1);
+  --m-shadow-active: 0 8px 18px rgba(18, 63, 140, 0.32);
+  --m-grad: linear-gradient(135deg, #1a4fae 0%, #123f8c 45%, #0e2547 100%);
+  --m-grad-v: linear-gradient(180deg, #1a4fae 0%, #123f8c 100%);
+  --m-display: 'Poppins', var(--ion-font-family);
+  --background: var(--m-bg);
+}
+html.theme-dark .m-screen {
+  --m-blue: #7ea2f0;
+  --m-blue-hover: #9ab8f5;
+  --m-blue-soft: var(--t-primary-bg);
+  --m-ink: var(--t-ink);
+  --m-bg: var(--ion-background-color);
+  --m-surface: var(--t-surface);
+  --m-border: var(--t-border);
+  --m-divider: var(--t-border);
+  --m-muted: var(--t-muted);
+  --m-placeholder: var(--t-muted);
+  --m-ok-bg: var(--t-success-bg);
+  --m-ok-text: var(--ion-color-success-tint);
+  --m-warn-bg: var(--t-warning-bg);
+  --m-warn-text: var(--t-warning-text);
+  --m-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.m-col { box-sizing: border-box; width: 100%; max-width: 480px; margin: 0 auto; padding-bottom: 24px; }
+.m-screen :is(button, a, select):focus-visible { outline: 2px solid var(--m-blue); outline-offset: 2px; }
+.m-hero :is(button, a):focus-visible { outline-color: #fff; }
+
+/* ---------- Encabezado azul ---------- */
+.m-hero {
+  position: relative;
+  padding: calc(20px + env(safe-area-inset-top)) 20px 52px;
+  border-radius: 0 0 30px 30px;
+  background: var(--m-grad);
+  color: #fff;
+  overflow: hidden;
+}
+.m-hero > :not(.m-hero-mark) { position: relative; z-index: 1; }
+/* Marca de agua: la canasta abajo a la derecha, al 8 %, por detrás de todo */
+.m-hero-mark { position: absolute; z-index: 0; right: -28px; bottom: -40px; width: 150px; height: 150px; opacity: 0.8; pointer-events: none; }
+.m-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.m-hero-top h1 { margin: 0; overflow: hidden; font-family: var(--m-display); font-size: 26px; line-height: 34px; font-weight: 700; color: #fff; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Cápsula de conexión */
+.m-hero .conn-badge { flex: none; gap: 6px; height: 36px; margin: 0; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.m-hero .conn-badge ion-icon { font-size: 17px; }
+.m-hero .conn-badge.is-online { background: #e3f3e8; color: #166534; }
+.m-hero .conn-badge.is-offline { background: #f4f6fa; color: #5f6672; }
+
+/* ---------- Barra de segmentos encimada al encabezado (modos del Escáner y pestañas de Actividad) ---------- */
+.m-segbar { position: relative; z-index: 2; margin: -28px 16px 0; padding: 6px; border-radius: 999px; background: var(--m-surface); box-shadow: var(--m-shadow); }
+.m-segbar ion-segment { --background: transparent; display: flex; width: 100%; overflow-x: auto; scrollbar-width: none; }
+.m-segbar ion-segment::-webkit-scrollbar { display: none; }
+.m-segbar ion-segment-button {
+  --indicator-color: transparent;
+  --indicator-box-shadow: none;
+  --background: transparent;
+  --background-checked: transparent;
+  --background-hover: transparent;
+  --color: var(--m-muted);
+  --color-checked: #fff;
+  --border-radius: 999px;
+  --padding-start: 10px;
+  --padding-end: 10px;
+  flex: 1 1 0;
+  min-width: max-content;
+  min-height: 48px;
+  margin: 0;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+.m-segbar ion-segment-button.segment-button-checked { background: var(--m-grad-v); box-shadow: var(--m-shadow-active); font-weight: 700; }
+.m-segbar ion-segment-button ion-icon { margin-inline-end: 6px; font-size: 20px; }
+.m-segbar ion-segment-button.ion-focused { outline: 2px solid var(--m-blue); outline-offset: 2px; }
+
+/* ---------- Tarjeta de filas (envíos, lotes) ---------- */
+.m-rows { margin: 0; padding: 0; border-radius: 24px; background: var(--m-surface); box-shadow: var(--m-shadow); list-style: none; overflow: hidden; }
+.m-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 84px; box-sizing: border-box; padding: 12px 14px; }
+.m-row + .m-row::before { content: ''; position: absolute; top: 0; left: 14px; right: 14px; height: 1px; background: var(--m-divider); }
+.m-row .pthumb { flex: none; border-radius: 999px; }
+.m-row-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex: 1; min-width: 0; }
+.m-row-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--m-ink);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.m-row-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; min-width: 0; font-size: 13px; font-weight: 500; color: var(--m-muted); }
+.m-row-price { flex: none; font-family: var(--m-display); font-size: 17px; font-weight: 700; color: var(--m-ink); font-variant-numeric: tabular-nums; }
+/* Cápsula de estado de un envío («En la caja», «Cobrado»…) */
+.m-screen .status-pill { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 999px; background: var(--m-blue-soft); color: var(--m-blue); font-size: 12px; font-weight: 700; }
+.m-screen .status-pill.st-cobrado { background: var(--m-ok-bg); color: var(--m-ok-text); }
+.m-screen .status-pill.st-cancelado { background: var(--m-bg); color: var(--m-muted); }
+
+/* ---------- Estado vacío ---------- */
+.m-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 16px 8px; text-align: center; }
+.m-empty-icon { display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 4px; border-radius: 999px; background: var(--m-blue-soft); color: var(--m-blue); font-size: 34px; }
+.m-empty h2 { margin: 0; font-family: var(--m-display); font-size: 18px; line-height: 24px; font-weight: 700; color: var(--m-ink); }
+.m-empty p { max-width: 240px; margin: 0; font-size: 14px; line-height: 20px; color: var(--m-muted); }
+.m-empty .empty-action, .m-empty > ion-button { margin-top: 8px; }
+
+/* ---------- Escritorio: margen arriba y encabezado con radio completo ---------- */
+@media (min-width: 1100px) {
+  .m-col { padding-top: 24px; }
+  .m-hero { border-radius: 30px; }
+}
+/* ---------- Pantallas muy angostas ---------- */
+@media (max-width: 359px) {
+  .m-hero-top h1 { font-size: 24px; line-height: 32px; }
+  .m-segbar ion-segment-button { font-size: 14px; }
+}

@@ -141,46 +141,65 @@ kbd {
 
 ion-segment-button { text-transform: none; letter-spacing: 0; }
 
-/* Navegación inferior fija: fondo blanco, separación sutil, sección activa en primario */
+/* Navegación inferior fija: blanca, cinco destinos con píldora; el activo en azul. En pantallas anchas
+   se limita a una columna de 480 px centrada (igual que el contenido de Escáner y Actividad). */
+ion-tabs { background: var(--ion-background-color); }
 ion-tab-bar {
-  --border: 1px solid var(--t-border);
+  --border: 0;
   --background: var(--t-surface);
-  height: calc(62px + env(safe-area-inset-bottom));
-  box-shadow: 0 -4px 16px -10px rgba(15, 27, 51, 0.16);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin: 0 auto;
+  padding: 8px 8px max(20px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--t-border);
+  box-shadow: 0 -10px 24px rgba(14, 37, 71, 0.06);
 }
-ion-tab-button { --color: var(--t-muted); --color-selected: var(--ion-color-primary); font-weight: 600; --ripple-color: transparent; }
-ion-tab-button ion-icon { width: 54px; height: 30px; padding: 5px 0; border-radius: 999px; transition: background 0.2s, color 0.2s; }
+ion-tab-button {
+  --color: #5f6672;
+  --color-selected: #123f8c;
+  --ripple-color: transparent;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  min-width: 0;
+  min-height: 54px;
+  font-weight: 600;
+}
+ion-tab-button::part(native) { gap: 4px; justify-content: flex-start; overflow: visible; }
+ion-tab-button ion-icon { box-sizing: border-box; width: 56px; height: 34px; margin: 0; padding: 5px 0; border-radius: 999px; font-size: 24px; transition: background 0.2s, color 0.2s; }
 ion-tab-button.tab-selected { font-weight: 700; }
-ion-tab-button.tab-selected ion-icon { background: var(--t-primary-bg); }
-ion-tab-button ion-label { font-size: 0.7rem; margin-top: 3px; letter-spacing: 0.005em; }
-ion-tab-button ion-badge { top: 4px; min-width: 18px; height: 18px; padding: 2px 5px; font-size: 0.66rem; font-weight: 700; border-radius: 9px; box-shadow: 0 0 0 2px var(--t-surface); }
-ion-tab-button ion-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-
-/* Pantalla ancha (tableta acostada, computadora o ventana grande): la barra pasa a un menú lateral fijo,
-   con ícono y nombre en renglón. Al angostar la ventana vuelve abajo sin recargar. */
-@media (min-width: 900px) {
-  ion-tabs { flex-direction: row; }
-  ion-tab-bar {
-    order: -1;
-    flex: 0 0 236px;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 4px;
-    width: 236px;
-    height: 100%;
-    padding: calc(20px + env(safe-area-inset-top)) 12px 20px;
-    --border: 0;
-    border-right: 1px solid var(--t-border);
-    box-shadow: none;
-  }
-  ion-tab-button { flex: 0 0 auto; width: 100%; max-width: none; height: 50px; border-radius: 14px; }
-  ion-tab-button::part(native) { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 0 14px; }
-  ion-tab-button ion-icon { width: 24px; height: 24px; padding: 0; margin: 0; background: none !important; }
-  ion-tab-button ion-label { margin: 0; font-size: 0.95rem; }
-  ion-tab-button.tab-selected { background: var(--t-primary-bg); }
-  ion-tab-button:hover:not(.tab-selected) { background: var(--t-surface-3); }
-  ion-tab-button ion-badge { position: static; margin-left: auto; box-shadow: none; }
+ion-tab-button.tab-selected ion-icon { background: #e8eef8; }
+ion-tab-button ion-label { max-width: 100%; margin: 0; overflow: hidden; font-size: 12px; line-height: 16px; letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
+ion-tab-button.ion-focused::part(native) { outline: 2px solid #123f8c; outline-offset: -2px; border-radius: 14px; }
+/* Insignias en la esquina superior derecha del ícono; solo aparecen con conteo mayor que 0 */
+ion-tab-button ion-badge.tab-badge {
+  top: -4px;
+  left: auto;
+  right: calc(50% - 20px);
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--t-surface);
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 700;
+  color: #fff;
+}
+ion-tab-button ion-badge.tab-badge.is-danger { --background: #d32f2f; background: #d32f2f; }
+ion-tab-button ion-badge.tab-badge.is-warning { --background: #ffb020; background: #ffb020; color: #0e2547; }
+html.theme-dark ion-tab-button { --color: var(--t-muted); --color-selected: var(--ion-color-primary); }
+html.theme-dark ion-tab-button.tab-selected ion-icon { background: var(--t-primary-bg); }
+@media (max-width: 359px) {
+  ion-tab-button ion-label { font-size: 11px; }
+  ion-tab-button ion-icon { width: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ion-tab-button ion-icon { transition: none; }
 }
 
 ion-toast.toast-app { --border-radius: 14px; --max-width: 440px; --box-shadow: var(--t-shadow-pop); font-weight: 550; }
