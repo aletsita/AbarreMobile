@@ -190,6 +190,16 @@ type Op =
   | { id: string; kind: 'producto'; product: Product; isNew: boolean; at: number }
   | { id: string; kind: 'stock'; entries: StockEntry[]; at: number };
 
+// Pedido que se movió sin conexión (empezar a preparar o marcar listo). Al reconectar se manda el mismo
+// ORDER_ADVANCE con la etapa de origen; el servidor lo revisa entonces y, si ya cambió, gana el servidor.
+type OrderOp = { id: string; orderId: string; from: PickupOrder['status']; at: number };
+
+// Aviso de un cambio de la cola que el servidor no aceptó
+export interface OrderNotice {
+  id: string;
+  message: string;
+}
+
 // Lo que hizo este celular, para la pantalla de Actividad (solo se guarda en este celular)
 export interface ActivityItem {
   id: string;
@@ -214,6 +224,9 @@ const DEVICE_KEY = 'tendero.dispositivo';
 const SERVER_KEY = 'tendero.servidor';
 const LINK_TIMEOUT_MS = 10000;
 const QUEUE_KEY = 'tendero.pendientes.movil';
+const ORDER_QUEUE_KEY = 'tendero.pedidos.pendientes.movil';
+// Si la foto fresca del servidor no llega tras reconectar, la cola de pedidos se manda de todos modos
+const ORDER_FLUSH_WAIT_MS = 4000;
 const ACTIVITY_KEY = 'tendero.actividad.movil';
 const ACTIVITY_MAX = 150;
 const CHANNEL = 'tendero';
@@ -632,6 +645,15 @@ interface AppState extends Omit<Data, 'products' | 'sent' | 'version'> {
   cancelOrder: (id: string, note: string) => void;
   // method en_linea: pedido pagado en la app, no se cobra (el servidor valida el código)
   deliverOrder: (id: string, method: CashMethod, received: number, pickupCode: string) => Promise<Outcome<Sale>>;
+  // Pedidos movidos sin conexión que esperan confirmarse en el servidor, y si se están enviando ahora
+  unsyncedOrders: string[];
+  syncingOrders: boolean;
+  // Ya llegaron datos del servidor desde que se abrió la app
+  synced: boolean;
+  // Último cambio de la cola que el servidor no aceptó (para avisarlo en pantalla)
+  orderNotice: OrderNotice | null;
+  // Volver a abrir la conexión con el servidor (botón «Reintentar»)
+  reconnect: () => void;
   activity: ActivityItem[];
 }
 
@@ -682,7 +704,18 @@ export function AppProvider({ children, employee = '' }: { children: ReactNode; 
   const [server, setServer] = useState<string | null>(() => read<string | null>(SERVER_KEY, null) ?? DEFAULT_SYNC_URL);
   const [link, setLink] = useState<'conectando' | 'conectado' | 'sin-respuesta'>('conectando');
   const connectedRef = useRef(false);
+  const connectedAt = useRef(0);
   const snapshotAt = useRef(0);
+  const [snapshotSeq, setSnapshotSeq] = useState(0);
+  const [retry, setRetry] = useState(0);
+
+  const [orderQueue, setOrderQueue] = useState<OrderOp[]>(() => (nativeQueue ? [] : read(ORDER_QUEUE_KEY, [])));
+  const [orderQueueReady, setOrderQueueReady] = useState(!nativeQueue);
+  const orderQueueRef = useRef(orderQueue);
+  orderQueueRef.current = orderQueue;
+  const flushingOrders = useRef(false);
+  const [syncingOrders, setSyncingOrders] = useState(false);
+  const [orderNotice, setOrderNotice] = useState<OrderNotice | null>(null);
 
   const dispatch = useCallback((a: Action) => {
     localDispatch(a);
@@ -715,6 +748,18 @@ export function AppProvider({ children, employee = '' }: { children: ReactNode; 
     if (nativeQueue) void saveQueue(QUEUE_KEY, queue);
     else write(QUEUE_KEY, queue);
   }, [queue, queueReady]);
+  useEffect(() => {
+    if (!nativeQueue) return;
+    loadQueue<OrderOp>(ORDER_QUEUE_KEY).then((saved) => {
+      setOrderQueue((q) => [...saved, ...q.filter((o) => !saved.some((s) => s.id === o.id))]);
+      setOrderQueueReady(true);
+    });
+  }, []);
+  useEffect(() => {
+    if (!orderQueueReady) return;
+    if (nativeQueue) void saveQueue(ORDER_QUEUE_KEY, orderQueue);
+    else write(ORDER_QUEUE_KEY, orderQueue);
+  }, [orderQueue, orderQueueReady]);
   useEffect(() => write(DEVICE_KEY, deviceId), [deviceId]);
   useEffect(() => write(SERVER_KEY, server), [server]);
 
@@ -734,6 +779,7 @@ export function AppProvider({ children, employee = '' }: { children: ReactNode; 
       () => ch.post({ type: 'WHO' }),
       (ok) => {
         connectedRef.current = ok;
+        if (ok) connectedAt.current = Date.now();
         setLink(ok ? 'conectado' : 'sin-respuesta');
       },
     );
@@ -743,6 +789,7 @@ export function AppProvider({ children, employee = '' }: { children: ReactNode; 
         if (msg.data?.version === VERSION) {
           snapshotAt.current = Date.now();
           localDispatch({ type: 'REPLACE_DATA', data: msg.data });
+          setSnapshotSeq((n) => n + 1);
         }
       } else if (msg.type === 'PING') setPresence((p) => ({ ...p, [msg.key]: Date.now() }));
       else if (msg.type === 'BYE') {
@@ -758,7 +805,7 @@ export function AppProvider({ children, employee = '' }: { children: ReactNode; 
     };
     ch.post({ type: 'WHO' });
     return () => ch.close();
-  }, [server]);
+  }, [server, retry]);
 
   // De vuelta al primer plano: lo que cambió en la caja mientras tanto (productos nuevos, borrados, precios)
   // llega con un SNAPSHOT nuevo
@@ -807,7 +854,11 @@ export function AppProvider({ children, employee = '' }: { children: ReactNode; 
   }, []);
 
   useEffect(() => {
-    const on = () => setOnline(true);
+    // Al volver la red no se espera al reintento del navegador: se abre otra vez la conexión con el servidor
+    const on = () => {
+      setOnline(true);
+      if (!connectedRef.current) setRetry((n) => n + 1);
+    };
     const off = () => setOnline(false);
     window.addEventListener('online', on);
     window.addEventListener('offline', off);
@@ -963,18 +1014,92 @@ export function AppProvider({ children, employee = '' }: { children: ReactNode; 
     }
   }, []);
 
+  // Pedidos como se ven en este celular: los que se movieron sin conexión ya van en su etapa nueva
+  const orders = useMemo(() => {
+    if (!orderQueue.length) return data.orders;
+    const moved = new Map<string, PickupOrder['status']>();
+    for (const op of orderQueue) {
+      const current = moved.get(op.orderId) ?? data.orders.find((x) => x.id === op.orderId)?.status;
+      const next = current === op.from ? nextStatus(op.from) : null;
+      if (next && next !== 'entregado') moved.set(op.orderId, next);
+    }
+    return data.orders.map((o) => (moved.has(o.id) ? { ...o, status: moved.get(o.id)! } : o));
+  }, [data.orders, orderQueue]);
+  const ordersRef = useRef(orders);
+  ordersRef.current = orders;
+  const unsyncedOrders = useMemo(() => [...new Set(orderQueue.map((op) => op.orderId))], [orderQueue]);
+
   const advanceOrder = useCallback(
     async (id: string): Promise<Outcome<null>> => {
-      const o = dataRef.current.orders.find((x) => x.id === id);
+      const o = ordersRef.current.find((x) => x.id === id);
       if (!o || o.issue) return { ok: false, message: 'Este pedido está esperando al cliente.' };
       if (o.online && !isPaidOnline(o)) return { ok: false, code: 'pago-pendiente', message: 'El pago de este pedido todavía no se confirma.' };
+      const detail = o.status === 'pendiente' ? 'Empezaste a prepararlo' : 'Lo marcaste como listo para recoger';
+      // Sin conexión (o con un cambio de este pedido aún en la cola): se guarda aquí y se manda al reconectar
+      if (!connectedRef.current || orderQueueRef.current.some((op) => op.orderId === id)) {
+        if (o.status !== 'pendiente' && o.status !== 'preparando') return { ok: false, message: 'Este pedido no se puede mover sin conexión.' };
+        setOrderQueue((q) => [...q, { id: uid(), orderId: id, from: o.status, at: Date.now() }]);
+        log({ kind: 'pedido', title: `${o.folio} · ${o.customer.name}`, detail: `${detail} (sin conexión)` });
+        return { ok: true, value: null, offline: true };
+      }
       const r = await send({ type: 'ORDER_ADVANCE', id, from: o.status, at: Date.now() });
       if (!r.ok) return refused(r, 'No se pudo cambiar el pedido.');
-      log({ kind: 'pedido', title: `${o.folio} · ${o.customer.name}`, detail: o.status === 'pendiente' ? 'Empezaste a prepararlo' : 'Lo marcaste como listo para recoger' });
+      log({ kind: 'pedido', title: `${o.folio} · ${o.customer.name}`, detail });
       return { ok: true, value: null };
     },
     [send, log],
   );
+
+  // Cola de pedidos: en orden, uno por uno. Si el pedido ya cambió en el servidor (la web u otro celular), gana el
+  // servidor: se quitan sus cambios de la cola y se avisa. Si se va la red otra vez, se detiene y sigue al reconectar.
+  const flushOrders = useCallback(async () => {
+    if (flushingOrders.current || !connectedRef.current || !orderQueueRef.current.length) return;
+    flushingOrders.current = true;
+    setSyncingOrders(true);
+    const keep = (next: OrderOp[]) => {
+      orderQueueRef.current = next;
+      setOrderQueue(next);
+    };
+    // Etapa que ya aceptó el servidor en esta vuelta (el estado local se actualiza hasta el siguiente render)
+    const accepted = new Map<string, PickupOrder['status']>();
+    try {
+      while (connectedRef.current && orderQueueRef.current.length) {
+        const op = orderQueueRef.current[0];
+        const found = dataRef.current.orders.find((x) => x.id === op.orderId);
+        const before = found && accepted.has(op.orderId) ? { ...found, status: accepted.get(op.orderId)! } : found;
+        const changed = `${before?.folio ?? 'Pedido'}: este pedido ya se actualizó en la web`;
+        const drop = (message: string) => {
+          keep(orderQueueRef.current.filter((x) => x.orderId !== op.orderId));
+          setOrderNotice({ id: uid(), message });
+        };
+        if (!before || before.status !== op.from || before.issue) {
+          drop(changed);
+          continue;
+        }
+        const r = await send({ type: 'ORDER_ADVANCE', id: op.orderId, from: op.from, at: op.at });
+        if (r.ok) {
+          const next = nextStatus(op.from);
+          if (next) accepted.set(op.orderId, next);
+          keep(orderQueueRef.current.filter((x) => x.id !== op.id));
+          continue;
+        }
+        if (r.status === 0) break;
+        const after = dataRef.current.orders.find((x) => x.id === op.orderId);
+        drop(after && after.status !== op.from ? changed : `${before.folio}: ${r.body.message || 'La web no aceptó el cambio.'}`);
+      }
+    } finally {
+      flushingOrders.current = false;
+      setSyncingOrders(false);
+    }
+  }, [send]);
+
+  // Al reconectar: primero llega la foto fresca del servidor (SNAPSHOT) y luego se manda la cola
+  useEffect(() => {
+    if (link !== 'conectado' || !orderQueueReady || !orderQueue.length) return;
+    const fresh = snapshotAt.current >= connectedAt.current;
+    const t = window.setTimeout(() => void flushOrders(), fresh ? 0 : ORDER_FLUSH_WAIT_MS);
+    return () => window.clearTimeout(t);
+  }, [link, snapshotSeq, orderQueue.length, orderQueueReady, flushOrders]);
 
   const reportShortage = useCallback(
     (id: string, missing: string[]) => {
@@ -1084,6 +1209,7 @@ export function AppProvider({ children, employee = '' }: { children: ReactNode; 
 
   const value: AppState = {
     ...data,
+    orders,
     products: view.products,
     sent: view.sent,
     pending: view.pending,
@@ -1117,6 +1243,11 @@ export function AppProvider({ children, employee = '' }: { children: ReactNode; 
     reportShortage,
     cancelOrder,
     deliverOrder,
+    unsyncedOrders,
+    syncingOrders,
+    synced: snapshotSeq > 0,
+    orderNotice,
+    reconnect: () => setRetry((n) => n + 1),
     activity,
   };
 
