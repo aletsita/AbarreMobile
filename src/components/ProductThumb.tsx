@@ -1,6 +1,7 @@
 import { IonIcon } from '@ionic/react';
 import { useState } from 'react';
 import { categoryColor, initials, type Product } from '../data/models';
+import { photoUrl } from '../lib/server';
 
 // Sin foto (o si no carga) se muestran las iniciales, o `fallbackIcon` si se pasa; nunca el ícono de imagen rota
 export function ProductThumb({ product, size = 40, fallbackIcon }: { product: Pick<Product, 'name' | 'category' | 'photo'>; size?: number; fallbackIcon?: string }) {
@@ -19,7 +20,7 @@ export function ProductThumb({ product, size = 40, fallbackIcon }: { product: Pi
       }}
       aria-hidden="true"
     >
-      {photo ? <img src={photo} alt="" onError={() => setBroken(photo)} /> : fallbackIcon ? <IonIcon icon={fallbackIcon} /> : initials(product.name)}
+      {photo ? <img src={photoUrl(photo)} alt="" onError={() => setBroken(photo)} /> : fallbackIcon ? <IonIcon icon={fallbackIcon} /> : initials(product.name)}
     </span>
   );
 }

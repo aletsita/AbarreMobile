@@ -3,6 +3,7 @@ import { cameraOutline, closeCircle, imagesOutline, trashOutline } from 'ionicon
 import { useRef, useState } from 'react';
 import { useAppAlert } from '../../components/AppAlert';
 import { readPhoto } from '../lib/photo';
+import { photoUrl } from '../../lib/server';
 import './PhotoPicker.css';
 
 // Foto del producto: con la cámara o de la galería del teléfono
@@ -50,7 +51,7 @@ export function PhotoPicker({ value, onChange }: { value?: string; onChange: (ph
     <div className={`photo-pick ${value ? 'has-photo' : ''}`}>
       <button type="button" className="photo-pick-btn" onClick={() => setOpen(true)} aria-label={value ? 'Cambiar foto' : 'Agregar foto'}>
         {value ? (
-          <img src={value} alt="Foto del producto" />
+          <img src={photoUrl(value)} alt="Foto del producto" />
         ) : (
           <>
             <IonIcon icon={cameraOutline} />
@@ -69,7 +70,7 @@ export function PhotoPicker({ value, onChange }: { value?: string; onChange: (ph
       <IonModal isOpen={open} onDidDismiss={() => setOpen(false)} initialBreakpoint={1} breakpoints={[0, 1]} className="photo-sheet">
         <div className="photo-sheet-body">
           <header className="photo-sheet-head">
-            {value && <img src={value} alt="" />}
+            {value && <img src={photoUrl(value)} alt="" />}
             <span>
               <strong>{value ? 'Cambiar foto' : 'Foto del producto'}</strong>
               <small>Una foto clara ayuda a encontrarlo en la caja y en la app.</small>

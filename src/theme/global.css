@@ -294,6 +294,12 @@ ion-searchbar { --icon-color: var(--t-muted); --placeholder-color: var(--t-muted
 /* Logotipo: nombre con la tipografía de la marca */
 .brand-word { font-weight: 700; letter-spacing: -0.025em; }
 .brand-word em { font-style: normal; color: inherit; }
+/* Isotipo (igual que en la web): cesta en azul o blanco, barras del color de fondo y rayo ámbar */
+.brand-mark { display: block; flex: none; color: #123f8c; }
+.brand-mark .bm-bars { fill: #ffffff; }
+.brand-mark.is-blanco { color: #ffffff; }
+.brand-mark.is-blanco .bm-bars { fill: #123f8c; }
+.brand-mark .bm-ray { fill: #ffb020; }
 
 .sr-only {
   position: absolute;

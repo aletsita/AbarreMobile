@@ -18,6 +18,7 @@ import {
 } from 'ionicons/icons';
 import { categoryColor, money } from '../../data/models';
 import { STATUS_LABEL, type CatalogProduct, type OrderStatus } from '../../api/types';
+import { photoUrl } from '../../lib/server';
 import { useCart } from '../lib/cart';
 import { useCatalog } from '../lib/catalog';
 
@@ -49,7 +50,7 @@ export function ProductImage({ product, size }: { product: { name: string; categ
       style={{ ...(size ? { width: size, height: size } : {}), color: categoryTint(product.category).color }}
       aria-hidden="true"
     >
-      {product.photo ? <img src={product.photo} alt="" /> : <IonIcon icon={categoryIcon(product.category)} />}
+      {product.photo ? <img src={photoUrl(product.photo)} alt="" /> : <IonIcon icon={categoryIcon(product.category)} />}
     </span>
   );
 }

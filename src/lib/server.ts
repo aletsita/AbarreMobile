@@ -27,4 +27,17 @@ export function setServer(url: string) {
 // "http://192.168.1.20:8787/__sync" → "http://192.168.1.20:8787/api"
 export const apiBaseOf = (syncUrl: string) => syncUrl.replace(/\/__sync$/, '/api');
 
+// Fotos de productos: la API las guarda como "/archivos/…" (en la web funcionan porque la caja y la API comparten
+// origen). En el celular se completan con la dirección del servidor; las URL completas y data: se dejan igual.
+export function photoUrl(photo?: string): string | undefined {
+  if (!photo || !photo.startsWith('/') || photo.startsWith('//')) return photo;
+  const server = getServer();
+  if (!server) return photo;
+  try {
+    return new URL(photo, server).href;
+  } catch {
+    return photo;
+  }
+}
+
 export { normalizeServer, shortServer };
