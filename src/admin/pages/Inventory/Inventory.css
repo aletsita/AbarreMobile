@@ -1,52 +1,111 @@
-.inv-tools { display: flex; align-items: center; gap: 8px; padding: 0 12px 10px; }
-.inv-search { flex: 1; padding: 0; --border-radius: 12px; --box-shadow: none; --background: var(--t-surface-3); }
+/* ---------- Inventario ----------
+   Encabezado azul → buscador encimado → Escanear / Agregar → resumen → filtros → lista. Los tokens (--m-*),
+   la tarjeta de filas (.m-rows) y el estado vacío vienen de HeroHeader.css. */
+.inv-page { padding-bottom: 96px; } /* espacio para el botón flotante: no tapa el precio de la última fila */
 
-/* Escanear y agregar: dos tarjetas grandes arriba de la lista */
-.inv-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.inv-action { display: flex; align-items: center; gap: 10px; min-height: 68px; padding: 10px 12px; border: 0; border-radius: var(--t-radius); font: inherit; text-align: left; box-shadow: var(--t-shadow-btn); }
-.inv-action span:last-child { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-.inv-action strong { font-size: 1rem; font-weight: 800; }
-.inv-action small { font-size: 0.78rem; opacity: 0.85; }
-.inv-action-icon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; font-size: 24px; }
-.inv-action.is-scan { background: var(--t-brand-gradient); color: #fff; }
-.inv-action.is-scan .inv-action-icon { background: rgba(255, 255, 255, 0.2); }
-.inv-action.is-add { background: var(--t-surface); color: var(--t-ink); border: 1.5px solid var(--ion-color-primary); box-shadow: none; }
-.inv-action.is-add .inv-action-icon { background: var(--t-primary-bg); color: var(--ion-color-primary); }
+/* ---------- Buscador (IonSearchbar) ---------- */
+.inv-tools { position: relative; z-index: 2; margin: -28px 16px 0; }
+.inv-search { padding: 0; }
+.inv-search {
+  --background: var(--m-surface);
+  --border-radius: 999px;
+  --box-shadow: var(--m-shadow);
+  --icon-color: var(--m-blue);
+  --placeholder-color: var(--m-placeholder);
+  --placeholder-opacity: 1;
+  --color: var(--m-ink);
+  --clear-button-color: var(--m-placeholder);
+  min-height: 56px;
+}
+.inv-search .searchbar-input-container { height: 56px; border-radius: 999px; }
+.inv-search .searchbar-input { height: 56px; min-height: 56px; padding-inline-start: 54px !important; padding-inline-end: 52px !important; font-size: 16px !important; font-weight: 500; line-height: 24px; }
+.inv-search .searchbar-search-icon { left: 20px !important; width: 22px; height: 22px; }
+.inv-search .searchbar-clear-button { right: 6px !important; width: 44px; height: 44px; border-radius: 999px; }
+.inv-search .searchbar-clear-icon { width: 22px; height: 22px; }
+.inv-search.searchbar-has-focus .searchbar-input-container { box-shadow: var(--m-shadow), 0 0 0 2px var(--m-bg), 0 0 0 4px var(--m-blue); }
+
+/* ---------- Escanear y Agregar ---------- */
+.inv-actions { display: flex; gap: 12px; margin: 16px 16px 0; }
+.inv-action { display: flex; align-items: center; gap: 12px; min-width: 0; height: 72px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 20px; font: inherit; text-align: left; cursor: pointer; }
+.inv-action > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.inv-action strong { overflow: hidden; font-size: 17px; line-height: 22px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.inv-action small { overflow: hidden; font-size: 12px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.inv-action-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; font-size: 24px; }
+.inv-action.is-scan { flex: 1.1 1 0; background: var(--m-grad-v); box-shadow: 0 14px 28px rgba(18, 63, 140, 0.32); color: #fff; }
+.inv-action.is-scan small { color: #c9d8f5; }
+.inv-action.is-scan .inv-action-icon { background: rgba(255, 255, 255, 0.18); }
+.inv-action.is-add { flex: 1 1 0; background: var(--m-surface); box-shadow: var(--m-shadow); color: var(--m-ink); }
+.inv-action.is-add small { color: var(--m-muted); }
+.inv-action.is-add .inv-action-icon { background: var(--m-blue-soft); color: var(--m-blue); }
 .inv-action:active { transform: scale(0.98); }
-/* Botón flotante para escanear sin subir hasta arriba; el espacio evita que tape el último producto */
-.inv-fab { margin: 0 4px 6px 0; }
-.inv-fab ion-fab-button { --box-shadow: var(--t-shadow-pop); width: 60px; height: 60px; }
-.inv-fab-space { height: 72px; }
 
-.inv-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.inv-kpi { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px; border: 1.5px solid var(--t-border); border-radius: var(--t-radius); background: var(--t-surface); color: var(--t-ink); font: inherit; text-align: left; }
-.inv-kpi ion-icon { font-size: 20px; color: var(--ion-color-primary); }
-.inv-kpi.is-warn ion-icon { color: var(--t-warning-text); }
-.inv-kpi.is-danger ion-icon { color: var(--ion-color-danger); }
-.inv-kpi strong { font-size: 1.4rem; font-weight: 800; line-height: 1.2; }
-.inv-kpi span { font-size: 0.76rem; color: var(--t-muted); line-height: 1.3; }
-.inv-kpi.is-active { border-color: var(--ion-color-primary); background: var(--t-primary-bg); }
+/* ---------- Resumen ---------- */
+.inv-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 12px 12px 0; padding: 4px; border-radius: 24px; background: var(--m-surface); box-shadow: var(--m-shadow); }
+.inv-kpi { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; padding: 14px 14px 12px; border: 0; border-radius: 20px; background: transparent; color: var(--m-ink); font: inherit; text-align: left; cursor: pointer; }
+.inv-kpi.is-active { background: var(--m-blue-soft); box-shadow: inset 0 0 0 1.5px var(--m-blue); }
+.inv-kpi-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; background: var(--m-blue-soft); color: var(--m-blue); font-size: 18px; }
+.inv-kpi.is-active .inv-kpi-icon { background: var(--m-surface); }
+html:not(.theme-dark) .inv-kpi.is-warn .inv-kpi-icon { background: #fff4d6; color: #7a4b00; }
+html:not(.theme-dark) .inv-kpi.is-danger .inv-kpi-icon { background: #fde8e8; color: #b3261e; }
+.inv-kpi strong { font-family: var(--m-display); font-size: 28px; line-height: 1; font-weight: 700; color: var(--m-ink); font-variant-numeric: tabular-nums; }
+.inv-kpi > span:last-child { max-width: 100%; overflow: hidden; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--m-muted); text-overflow: ellipsis; white-space: nowrap; }
 
-.inv-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+/* ---------- Filtros ---------- */
+.inv-chips { display: flex; gap: 10px; margin-top: 16px; padding: 4px 16px 8px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 16px; scrollbar-width: none; }
 .inv-chips::-webkit-scrollbar { display: none; }
-.inv-chips button { flex: none; min-height: 36px; padding: 0 14px; border: 1px solid var(--t-border-strong); border-radius: 999px; background: var(--t-surface); color: var(--t-ink); font: inherit; font-size: 0.86rem; font-weight: 650; }
-.inv-chips button.is-active { border-color: var(--ion-color-primary); background: var(--ion-color-primary); color: var(--ion-color-primary-contrast); }
+.inv-chips button { flex: none; height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--m-surface); box-shadow: var(--m-shadow); color: var(--m-ink); font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; scroll-snap-align: start; cursor: pointer; }
+.inv-chips button.is-active { background: var(--m-grad-v); box-shadow: 0 8px 18px rgba(18, 63, 140, 0.32); color: #fff; font-weight: 700; }
 
-.inv-list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--t-border); border-radius: var(--t-radius); background: var(--t-surface); box-shadow: var(--t-shadow); overflow: hidden; }
-.inv-list li + li { border-top: 1px solid var(--t-border); }
-.inv-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 10px 12px; border: 0; border-left: 3px solid transparent; background: none; color: inherit; font: inherit; text-align: left; }
-.inv-row.lvl-poco { border-left-color: var(--ion-color-warning); }
-.inv-row.lvl-sin { border-left-color: var(--ion-color-danger); }
-.inv-row:active { background: var(--t-surface-3); }
-.inv-info { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
-.inv-info strong { font-size: 0.95rem; line-height: 1.25; }
-.inv-info .muted { font-size: 0.78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ---------- Lista ---------- */
+/* Colores de estado del diseño en modo claro; en oscuro se quedan los de StockBadge */
+.inv-list-wrap { margin: 8px 16px 0; }
+.inv-item.m-row { min-height: 0; padding: 0; }
+.inv-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 92px; box-sizing: border-box; padding: 12px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.inv-row:active { background: var(--m-bg); }
+.inv-row:focus-visible { outline-offset: -2px; border-radius: 24px; }
+.inv-row .pthumb { flex: none; border-radius: 18px; }
+.inv-row .pthumb img { width: 100%; height: 100%; object-fit: cover; }
+.inv-sub { max-width: 100%; overflow: hidden; font-size: 12px; line-height: 16px; color: var(--m-muted); text-overflow: ellipsis; white-space: nowrap; }
 .inv-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.inv-hidden { padding: 2px 8px; border-radius: 999px; background: var(--t-surface-3); color: var(--t-muted); font-size: 0.72rem; font-weight: 700; }
-.inv-price { flex: none; font-weight: 700; }
+.inv-meta .stock-badge { gap: 6px; height: 26px; box-sizing: border-box; padding: 0 10px; font-size: 12px; }
+.inv-meta .stock-dot { width: 7px; height: 7px; }
+html:not(.theme-dark) .inv-meta .stock-badge.level-ok { background: #e3f3e8; color: #166534; }
+html:not(.theme-dark) .inv-meta .stock-badge.level-ok .stock-dot { background: #15803d; }
+html:not(.theme-dark) .inv-meta .stock-badge.level-poco { background: #fff4d6; color: #7a4b00; }
+html:not(.theme-dark) .inv-meta .stock-badge.level-poco .stock-dot { background: #e09a00; }
+html:not(.theme-dark) .inv-meta .stock-badge.level-sin { background: #fde8e8; color: #b3261e; }
+html:not(.theme-dark) .inv-meta .stock-badge.level-sin .stock-dot { background: #d32f2f; }
+.inv-hidden { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--m-bg); color: var(--m-muted); font-size: 12px; font-weight: 700; }
+.inv-chevron { flex: none; margin-left: -4px; font-size: 18px; color: #9aa3b2; }
+.inv-empty .m-empty { padding: 28px 20px; }
 
+/* ---------- Botón flotante de escaneo (dentro de la columna de 480 px) ---------- */
+.inv-fab { right: max(20px, calc(50% - 220px)); bottom: 16px; margin: 0; }
+.inv-fab ion-fab-button {
+  --background: linear-gradient(180deg, #1a4fae 0%, #123f8c 100%);
+  --background-activated: #0e3370;
+  --background-hover: #0e3370;
+  --box-shadow: 0 14px 28px rgba(18, 63, 140, 0.4);
+  width: 60px;
+  height: 60px;
+  font-size: 28px;
+}
+
+/* ---------- Modal de escaneo (sin cambios de diseño) ---------- */
 .inv-scan-body { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: calc(12px + env(safe-area-inset-top)) 16px 16px; }
 .inv-scan-head { display: flex; align-items: center; justify-content: space-between; }
 .inv-scan-head h2 { margin: 0; font-size: 1.2rem; font-weight: 800; }
 .inv-scan-body p { margin: 0; font-size: 0.9rem; }
 .inv-scan-camera { flex: 1; min-height: 280px; border-radius: var(--t-radius); overflow: hidden; }
+
+/* ---------- Pantallas muy angostas ---------- */
+@media (max-width: 359px) {
+  .inv-action small { display: none; }
+  .inv-action strong { font-size: 15px; }
+  .inv-action { gap: 10px; padding: 0 12px; }
+  .inv-kpi { padding: 12px 10px 10px; }
+  .inv-kpi strong { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inv-action:active { transform: none; }
+}

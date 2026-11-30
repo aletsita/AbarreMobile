@@ -1,10 +1,9 @@
 import { isWeighed } from '../../../domain/weight';
 import { IonButton, IonContent, IonFab, IonFabButton, IonIcon, IonModal, IonPage, IonSearchbar, useIonRouter } from '@ionic/react';
-import { addOutline, alertCircleOutline, chevronForward, closeOutline, cubeOutline, scanOutline, trendingDownOutline } from 'ionicons/icons';
+import { addOutline, alertCircleOutline, chevronForward, closeOutline, cubeOutline, scanOutline, searchOutline, trendingDownOutline } from 'ionicons/icons';
 import { useMemo, useState } from 'react';
-import { AppHeader } from '../../../components/AppHeader';
+import { HeroHeader } from '../../../components/HeroHeader';
 import { useAppAlert } from '../../../components/AppAlert';
-import { EmptyState } from '../../../components/EmptyState';
 import { ProductThumb } from '../../../components/ProductThumb';
 import { money, normalize, stockLevel, type StockLevel } from '../../../data/models';
 import { ScannerView } from '../../scanner/ScannerView';
@@ -75,14 +74,23 @@ export default function Inventory() {
   };
 
   return (
-    <IonPage>
-      <AppHeader title="Inventario">
-        <div className="inv-tools">
-          <IonSearchbar value={text} onIonInput={(e) => setText(e.detail.value ?? '')} placeholder="Nombre, código o categoría" className="inv-search" />
-        </div>
-      </AppHeader>
-      <IonContent>
-        <div className="page-pad is-narrow stack">
+    <IonPage className="m-screen">
+      <IonContent className="m-screen">
+        <div className="m-col inv-page">
+          <HeroHeader title="Inventario" />
+
+          {/* Buscador, encimado al encabezado */}
+          <div className="inv-tools">
+            <IonSearchbar
+              value={text}
+              onIonInput={(e) => setText(e.detail.value ?? '')}
+              placeholder="Nombre, código o categoría"
+              className="inv-search"
+              searchIcon={searchOutline}
+              showClearButton="always"
+            />
+          </div>
+
           {/* Las dos acciones principales, grandes y a la vista */}
           <div className="inv-actions">
             <button type="button" className="inv-action is-scan" onClick={() => setScanning(true)}>
@@ -105,19 +113,20 @@ export default function Inventory() {
             </button>
           </div>
 
+          {/* Resumen: cada columna filtra la lista, igual que las cápsulas */}
           <div className="inv-kpis">
-            <button type="button" className={`inv-kpi ${filter === 'todos' ? 'is-active' : ''}`} onClick={() => setFilter('todos')}>
-              <IonIcon icon={cubeOutline} />
+            <button type="button" className={`inv-kpi ${filter === 'todos' ? 'is-active' : ''}`} aria-pressed={filter === 'todos'} onClick={() => setFilter('todos')}>
+              <span className="inv-kpi-icon"><IonIcon icon={cubeOutline} aria-hidden="true" /></span>
               <strong>{products.length}</strong>
               <span>Productos · {pieces} pzas</span>
             </button>
-            <button type="button" className={`inv-kpi is-warn ${filter === 'poco' ? 'is-active' : ''}`} onClick={() => setFilter('poco')}>
-              <IonIcon icon={trendingDownOutline} />
+            <button type="button" className={`inv-kpi is-warn ${filter === 'poco' ? 'is-active' : ''}`} aria-pressed={filter === 'poco'} onClick={() => setFilter('poco')}>
+              <span className="inv-kpi-icon"><IonIcon icon={trendingDownOutline} aria-hidden="true" /></span>
               <strong>{count('poco')}</strong>
               <span>Poco stock</span>
             </button>
-            <button type="button" className={`inv-kpi is-danger ${filter === 'sin' ? 'is-active' : ''}`} onClick={() => setFilter('sin')}>
-              <IonIcon icon={alertCircleOutline} />
+            <button type="button" className={`inv-kpi is-danger ${filter === 'sin' ? 'is-active' : ''}`} aria-pressed={filter === 'sin'} onClick={() => setFilter('sin')}>
+              <span className="inv-kpi-icon"><IonIcon icon={alertCircleOutline} aria-hidden="true" /></span>
               <strong>{count('sin')}</strong>
               <span>Sin stock</span>
             </button>
@@ -131,42 +140,43 @@ export default function Inventory() {
             ))}
           </div>
 
-          {list.length === 0 ? (
-            <EmptyState
-              art="search"
-              title={text ? 'No encontramos ese producto' : 'Nada en esta lista'}
-              text={text ? 'Revisa el nombre o escanea su código.' : undefined}
-              action={
-                <IonButton fill="outline" onClick={() => create()}>
-                  <IonIcon slot="start" icon={addOutline} />
-                  Registrar producto nuevo
-                </IonButton>
-              }
-            />
-          ) : (
-            <ul className="inv-list">
-              {list.map((p) => (
-                <li key={p.id}>
-                  <button type="button" className={`inv-row lvl-${stockLevel(p)}`} onClick={() => open(p)}>
-                    <ProductThumb product={p} size={46} />
-                    <span className="inv-info">
-                      <strong>{p.name}</strong>
-                      <span className="muted">{p.category} · {p.barcode || 'sin código'}</span>
-                      <span className="inv-meta">
-                        <StockBadge product={p} />
-                        {p.sync && <SyncBadge state={p.sync} compact />}
-                        {p.showInApp === false && <span className="inv-hidden">Oculto en la app</span>}
+          <div className="inv-list-wrap">
+            {list.length === 0 ? (
+              <div className="m-rows inv-empty">
+                <div className="m-empty">
+                  <span className="m-empty-icon"><IonIcon icon={cubeOutline} aria-hidden="true" /></span>
+                  <h2>{text ? 'No encontramos ese producto' : 'Nada en esta lista'}</h2>
+                  {text && <p>Revisa el nombre o escanea su código.</p>}
+                  <IonButton fill="outline" onClick={() => create()}>
+                    <IonIcon slot="start" icon={addOutline} />
+                    Registrar producto nuevo
+                  </IonButton>
+                </div>
+              </div>
+            ) : (
+              <ul className="m-rows inv-list">
+                {list.map((p) => (
+                  <li key={p.id} className="m-row inv-item">
+                    <button type="button" className={`inv-row lvl-${stockLevel(p)}`} onClick={() => open(p)}>
+                      <ProductThumb product={p} size={60} fallbackIcon={cubeOutline} />
+                      <span className="m-row-text">
+                        <strong className="m-row-name">{p.name}</strong>
+                        <span className="inv-sub">{p.category} · {p.barcode || 'sin código'}</span>
+                        <span className="inv-meta">
+                          <StockBadge product={p} />
+                          {p.sync && <SyncBadge state={p.sync} compact />}
+                          {p.showInApp === false && <span className="inv-hidden">Oculto en la app</span>}
+                        </span>
                       </span>
-                    </span>
-                    <span className="inv-price money">{money(p.price)}</span>
-                    <IonIcon icon={chevronForward} className="muted" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+                      <span className="m-row-price">{money(p.price)}</span>
+                      <IonIcon icon={chevronForward} className="inv-chevron" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
-        <div className="inv-fab-space" aria-hidden="true" />
         <IonFab slot="fixed" vertical="bottom" horizontal="end" className="inv-fab">
           <IonFabButton onClick={() => setScanning(true)} aria-label="Escanear un producto">
             <IonIcon icon={scanOutline} />
