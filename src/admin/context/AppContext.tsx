@@ -221,6 +221,8 @@ export interface PendingItem {
 const VERSION = 5;
 const DATA_KEY = 'tendero.datos';
 const DEVICE_KEY = 'tendero.dispositivo';
+// Tiempo tras vincularse en que no se toma como «quitado» que la caja aún no lo incluya
+const UNLINK_GRACE_MS = 20_000;
 const SERVER_KEY = 'tendero.servidor';
 const LINK_TIMEOUT_MS = 10000;
 const QUEUE_KEY = 'tendero.pendientes.movil';
@@ -623,6 +625,9 @@ interface AppState extends Omit<Data, 'products' | 'sent' | 'version'> {
   serverStatus: ServerStatus;
   linkWithCode: (code: string, name: string, server?: string | null) => Promise<LinkResult>;
   unlink: () => void;
+  // La caja quitó este celular desde «Dispositivos»: ya se desvinculó aquí y falta avisarle a quien lo usa
+  unlinkedByRegister: boolean;
+  clearUnlinkedByRegister: () => void;
 
   // Cuentas abiertas en la caja (la activa primero) y a cuál manda este celular lo que escanea
   accounts: AccountOption[];
@@ -701,6 +706,9 @@ export function AppProvider({ children, employee = '' }: { children: ReactNode; 
   presenceRef.current = presence;
 
   const [deviceId, setDeviceId] = useState<string | null>(() => read(DEVICE_KEY, null));
+  // Recién vinculado, la caja puede tardar en mandar un SNAPSHOT que ya lo incluya
+  const linkedAt = useRef(0);
+  const [unlinkedByRegister, setUnlinkedByRegister] = useState(false);
   const [server, setServer] = useState<string | null>(() => read<string | null>(SERVER_KEY, null) ?? DEFAULT_SYNC_URL);
   const [link, setLink] = useState<'conectando' | 'conectado' | 'sin-respuesta'>('conectando');
   const connectedRef = useRef(false);
@@ -764,6 +772,17 @@ export function AppProvider({ children, employee = '' }: { children: ReactNode; 
   useEffect(() => write(SERVER_KEY, server), [server]);
 
   const thisDevice = data.devices.find((d) => d.id === deviceId) ?? null;
+
+  // Quitado desde la caja: con datos frescos del servidor, este celular ya no está entre los dispositivos.
+  // Se desvincula aquí también (sin esperar a que lo haga la persona) y se le avisa.
+  useEffect(() => {
+    if (!deviceId || link !== 'conectado' || snapshotSeq === 0) return;
+    if (snapshotAt.current < connectedAt.current || Date.now() - linkedAt.current < UNLINK_GRACE_MS) return;
+    if (data.devices.some((d) => d.id === deviceId)) return;
+    setDeviceId(null);
+    setUnlinkedByRegister(true);
+  }, [deviceId, link, snapshotSeq, data.devices]);
+
   const presenceKey = thisDevice?.id;
   const presenceKeyRef = useRef(presenceKey);
   presenceKeyRef.current = presenceKey;
@@ -940,7 +959,11 @@ export function AppProvider({ children, employee = '' }: { children: ReactNode; 
 
     const createdSet = new Set(created);
     const products = [...created.map((id) => byId.get(id)!), ...[...byId.values()].filter((p) => !createdSet.has(p.id))].filter((p) => !p.deletedAt);
-    const sent: SentView[] = [...extraSent, ...data.sent];
+    // Lo enviado guarda una copia del producto (sin foto cuando viene de la caja): se le pone la foto actual
+    const sent: SentView[] = [...extraSent, ...data.sent].map((s) => {
+      const photo = byId.get(s.product.id)?.photo;
+      return photo && photo !== s.product.photo ? { ...s, product: { ...s.product, photo } } : s;
+    });
     return { products, sent, pending: pending.reverse() };
   }, [data.products, data.sent, queue, uploading, deviceId]);
 
@@ -1203,6 +1226,8 @@ export function AppProvider({ children, employee = '' }: { children: ReactNode; 
     };
     dispatch({ type: 'ADD_DEVICE', device });
     dispatch({ type: 'SET_PAIRING', pairing: null });
+    linkedAt.current = Date.now();
+    setUnlinkedByRegister(false);
     setDeviceId(device.id);
     return 'ok';
   }, [dispatch, server]);
@@ -1223,9 +1248,15 @@ export function AppProvider({ children, employee = '' }: { children: ReactNode; 
     serverStatus: server ? link : 'sin-servidor',
     linkWithCode,
     unlink: () => {
-      if (deviceId) dispatch({ type: 'REMOVE_DEVICE', id: deviceId });
+      if (deviceId) {
+        dispatch({ type: 'REMOVE_DEVICE', id: deviceId });
+        // También en la API, para que desaparezca de «Dispositivos» en la caja; sin conexión basta con el aviso
+        void api.removeDevice(deviceId).catch(() => undefined);
+      }
       setDeviceId(null);
     },
+    unlinkedByRegister,
+    clearUnlinkedByRegister: () => setUnlinkedByRegister(false),
 
     sendToRegister,
     accounts,
