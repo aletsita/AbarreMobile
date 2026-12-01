@@ -1,54 +1,73 @@
-/* ---------- Actividad ----------
-   Encabezado azul → pestañas encimadas → aviso de sincronización → «Esperando cobro» → lista de envíos.
-   Los tokens (--m-*) y la tarjeta de filas (.m-rows) vienen de HeroHeader.css. */
+/* ---------- Actividad · diseño B ----------
+   Encabezado azul con la píldora de sincronización → pestañas encimadas → aviso sin conexión → resumen → lista.
+   Los tokens (--m-*), las pestañas (.m-tabs) y la tarjeta de filas (.m-rows) vienen de HeroHeader.css. */
+.sent-page { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
 
-/* Pestañas: con textos largos se desplazan sin barra */
-.sent-tabs ion-segment-button { min-height: 44px; font-size: 14px; }
+/* Esperando cobro: tarjeta azul con el degradado del encabezado */
+.sent-summary { position: relative; margin: 16px 16px 0; padding: 20px 22px; border-radius: 26px; background: var(--m-grad); box-shadow: 0 14px 28px rgba(18, 63, 140, 0.3); color: #fff; overflow: hidden; }
+.sent-summary > :not(.sent-summary-mark) { position: relative; z-index: 1; }
+.sent-summary-mark { position: absolute; z-index: 0; right: -26px; bottom: -34px; width: 130px; height: 130px; pointer-events: none; }
+.sent-summary-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.sent-summary-top > div { display: flex; flex-direction: column; min-width: 0; }
+.sent-summary-top span:first-child { font-size: 14px; line-height: 20px; font-weight: 600; color: rgba(255, 255, 255, 0.8); }
+.sent-summary-top strong { font-family: var(--m-display); font-size: 42px; line-height: 50px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sent-count { flex: none; display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.sent-summary-foot { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 13px; line-height: 18px; font-weight: 500; color: rgba(255, 255, 255, 0.85); }
+.sent-summary-foot ion-icon { flex: none; font-size: 16px; }
 
-/* Aviso de sincronización (SyncPendingChip) */
-.sent-sync { margin: 16px 16px 0; }
-.sent-sync .sync-chip { gap: 6px 12px; min-height: 52px; box-sizing: border-box; padding: 14px 16px; border-radius: 20px; font-size: 15px; font-weight: 600; }
-.sent-sync .sync-chip ion-icon { font-size: 24px; }
-.sent-sync .sync-chip.is-done { background: var(--m-ok-bg); color: var(--m-ok-text); }
-.sent-sync .sync-chip.is-pending { background: var(--m-warn-bg); color: var(--m-warn-text); }
-.sent-sync .sync-chip.is-syncing { background: var(--m-blue-soft); color: var(--m-blue); }
-.sent-sync .sync-chip-action { border-radius: 999px; padding: 4px 10px; font-size: 12px; }
-
-.sent-body { padding-top: 12px; }
-.sent-body.stack { gap: 0; }
-
-/* Esperando cobro */
-.sent-summary { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 16px; padding: 18px 20px 18px 24px; border-radius: 24px; background: var(--m-surface); box-shadow: var(--m-shadow); overflow: hidden; }
-.sent-summary::before { content: ''; position: absolute; top: 14px; bottom: 14px; left: 0; width: 4px; border-radius: 0 4px 4px 0; background: var(--m-blue); }
-.sent-summary > div { display: flex; flex-direction: column; min-width: 0; }
-.sent-summary span { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--m-muted); }
-.sent-summary strong { font-family: var(--m-display); font-size: 38px; line-height: 46px; font-weight: 700; letter-spacing: -0.01em; color: var(--m-ink); font-variant-numeric: tabular-nums; }
-.sent-count { flex: none; display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--m-blue-soft); color: var(--m-blue) !important; font-size: 14px !important; font-weight: 700 !important; white-space: nowrap; }
+/* Encabezado de sección: rótulo y ayuda */
+.sent-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 22px 22px 10px; }
+.sent-head h2 { margin: 0; font-family: var(--ion-font-family); font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--m-muted); }
+.sent-head span { font-size: 13px; font-weight: 500; color: var(--m-muted); white-space: nowrap; }
 
 /* Lista «Enviados a la caja» */
-.sent-label, .sent-body .section-title { margin: 24px 20px 10px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--m-muted); }
-.sent-body .m-rows, .sent-body .sent-list { margin: 0 16px; }
+.sent-rows, .sent-list { margin: 0 16px; box-shadow: 0 8px 24px rgba(18, 63, 140, 0.08); }
+.sent-row { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; }
+.sent-row + .sent-row::before, .sent-list .m-row + .m-row::before { content: ''; position: absolute; top: 0; left: 14px; right: 14px; height: 1px; background: #f0f2f6; }
+html.theme-dark .sent-row + .sent-row::before { background: var(--m-divider); }
+/* Avatar circular azul claro con las iniciales (o la foto si la hay) */
+.sent-row .pthumb { flex: none; border-radius: 999px; background: #e6eefb !important; color: #123f8c !important; font-family: var(--m-display); font-size: 16px !important; font-weight: 700; }
+html.theme-dark .sent-row .pthumb { background: var(--m-blue-soft) !important; color: var(--m-blue) !important; }
+.sent-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.sent-name { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.sent-name b { flex: none; display: inline-grid; place-items: center; min-width: 28px; height: 22px; box-sizing: border-box; margin-top: 1px; padding: 0 5px; border-radius: 7px; background: #e6eefb; color: #123f8c; font-family: var(--m-display); font-size: 12px; font-weight: 700; }
+html.theme-dark .sent-name b { background: var(--m-blue-soft); color: var(--m-blue); }
+.sent-name strong { display: -webkit-box; min-width: 0; overflow: hidden; font-size: 16px; line-height: 22px; font-weight: 600; color: #0f1b3d; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+html.theme-dark .sent-name strong { color: var(--m-ink); }
+.sent-meta { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; font-weight: 500; color: var(--m-muted); white-space: nowrap; }
+.sent-meta .status-pill { height: 26px; }
+.sent-to { display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 6px; overflow: hidden; font-size: 13px; font-weight: 500; color: var(--m-muted); text-overflow: ellipsis; white-space: nowrap; }
 .sent-to ion-icon { flex: none; font-size: 15px; }
-.sent-end { flex: none; display: flex; align-items: center; gap: 8px; }
-.sent-remove { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--m-border); border-radius: 999px; background: transparent; color: var(--m-danger); font-size: 19px; cursor: pointer; }
-.sent-remove:hover { border-color: var(--m-danger); }
+.sent-end { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.sent-price { font-family: var(--m-display); font-size: 18px; line-height: 24px; font-weight: 700; color: var(--m-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sent-remove { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: #fdecec; color: #c62828; font-size: 19px; cursor: pointer; }
+.sent-remove:hover { background: #f9dada; }
+html.theme-dark .sent-remove { background: var(--t-danger-bg); color: var(--ion-color-danger-tint); }
 .sent-row.is-cancelado { opacity: 0.55; }
 .sent-row.is-pendiente { background: var(--t-unsynced-bg); }
-.sent-body .m-empty { margin-top: 16px; }
 
-/* ---------- Pestañas Productos y Pedidos (sin cambios de diseño) ---------- */
-.sent-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--t-border); border-radius: var(--t-radius); background: var(--t-surface); box-shadow: var(--t-shadow); overflow: hidden; }
-.sent-list .sent-row { display: flex; align-items: center; gap: 10px; min-height: 62px; padding: 8px 8px 8px 12px; }
-.sent-list .sent-row + .sent-row { border-top: 1px solid var(--t-border); }
-.sent-row.is-pending { background: var(--t-unsynced-bg); }
-.sent-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 7px; background: var(--t-warning-bg); color: var(--t-warning-text); font-size: 19px; flex-shrink: 0; }
-.sent-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 0.8rem; }
-.sent-info strong { font-size: 0.92rem; line-height: 1.25; }
-.sent-icon.kind-producto { background: var(--t-primary-bg); color: var(--ion-color-primary); }
-.sent-icon.kind-stock { background: var(--t-success-bg); color: var(--ion-color-success-shade); }
-.sent-icon.kind-pedido { background: var(--t-warning-bg); color: var(--t-warning-text); }
-.sent-body .empty-state { margin: 0 16px; }
+/* Productos: ícono en círculo */
+.sent-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; font-size: 20px; }
+.sent-icon.kind-producto { background: #e6eefb; color: #123f8c; }
+.sent-icon.kind-stock { background: #e3f3e8; color: #166534; }
+.sent-icon.kind-pedido, .sent-icon.kind-pendiente { background: #fff4d6; color: #7a4b00; }
+html.theme-dark .sent-icon.kind-producto { background: var(--m-blue-soft); color: var(--m-blue); }
+html.theme-dark .sent-icon.kind-stock { background: var(--t-success-bg); color: var(--ion-color-success-tint); }
+html.theme-dark :is(.sent-icon.kind-pedido, .sent-icon.kind-pendiente) { background: var(--t-warning-bg); color: var(--t-warning-text); }
+.sent-list .m-row.is-pending { background: var(--t-unsynced-bg); }
 
-@media (max-width: 359px) {
-  .sent-summary strong { font-size: 32px; line-height: 40px; }
+/* Pedidos: tarjeta compacta como en Pedidos */
+.sent-orders { margin: 0; padding: 0; list-style: none; }
+.sent-order { display: flex; align-items: center; gap: 12px; margin: 0 16px 10px; padding: 12px 16px; border-radius: 24px; background: var(--m-surface); box-shadow: 0 8px 24px rgba(18, 63, 140, 0.08); }
+.sent-avatar { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 999px; background: #e6eefb; color: #123f8c; font-family: var(--m-display); font-size: 16px; font-weight: 700; }
+html.theme-dark .sent-avatar { background: var(--m-blue-soft); color: var(--m-blue); }
+.sent-order-time { flex: none; align-self: flex-start; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--m-muted); white-space: nowrap; }
+
+@media (max-width: 380px) {
+  .sent-summary, .sent-rows, .sent-list, .sent-order, .m-screen .offline-notice { margin-left: 12px; margin-right: 12px; }
+  .sent-summary { padding: 18px; }
+  .sent-summary-top strong { font-size: 36px; line-height: 44px; }
+  .sent-count { height: 30px; padding: 0 10px; font-size: 13px; }
+  .sent-head { margin-left: 18px; margin-right: 18px; }
+  .sent-head span { white-space: normal; text-align: right; }
 }
