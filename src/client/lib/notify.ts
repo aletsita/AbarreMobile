@@ -3,9 +3,11 @@ import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { Preferences } from '@capacitor/preferences';
 import { hasIssue, STATUS_LABEL, type Order, type OrderStatus } from '../../api/types';
+import { enablePush, pushActive } from './push';
 
 // Notificaciones del sistema (barra de notificaciones, con sonido) cuando cambia el estado de un pedido.
-// Son locales: la app las muestra al recibir el cambio por la conexión en vivo con el servidor, así que
+// Si el servidor manda push (push.ts) esas llegan aunque la app esté cerrada y estas no se muestran.
+// Si no, son locales: la app las muestra al recibir el cambio por la conexión en vivo con el servidor, así que
 // llegan con la app abierta o en segundo plano, pero no si se cerró por completo.
 // Con la app en primer plano el aviso es un toast dentro de la app (ver orders.tsx).
 export type NotifyPermission = 'granted' | 'denied' | 'prompt' | 'no-disponible';
@@ -43,6 +45,7 @@ export async function requestNotify(): Promise<NotifyPermission> {
   await markAsked();
   try {
     const { display } = await LocalNotifications.requestPermissions();
+    if (display === 'granted') void enablePush();
     return display === 'granted' ? 'granted' : 'denied';
   } catch {
     return 'no-disponible';
@@ -100,7 +103,7 @@ function notificationId(orderId: string) {
 
 // Cambió el estado de un pedido. Solo avisa en la barra si la app no está a la vista.
 export async function notifyOrder(o: Order) {
-  if (foreground || (await notifyPermission()) !== 'granted') return;
+  if (foreground || pushActive() || (await notifyPermission()) !== 'granted') return;
   await LocalNotifications.schedule({
     notifications: [
       {
