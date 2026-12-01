@@ -293,6 +293,9 @@ interface AppState {
   serverStatus: ServerStatus;
   linkWithCode: (code: string, name: string, server?: string | null) => Promise<LinkResult>;
   unlink: () => void;
+  // La caja quitó este celular desde «Dispositivos»: ya se desvinculó aquí y falta avisarle a quien lo usa
+  unlinkedByRegister: boolean;
+  clearUnlinkedByRegister: () => void;
 
   // Cuentas abiertas en la caja (la activa primero) y a cuál manda este celular lo que escanea
   accounts: AccountOption[];
@@ -315,7 +318,21 @@ interface AppState {
   verifyPickupCode: (raw: string) => Promise<Outcome<PickupOrder>>;
   // method en_linea: pedido pagado en la app, no se cobra (el servidor valida el código)
   deliverOrder: (id: string, method: CashMethod, received: number, pickupCode: string) => Promise<Outcome<Sale>>;
+  // Pantalla de Pedidos: los cambios van directo a la API, así que no hay pedidos esperando confirmarse.
+  // `syncingOrders`: se está subiendo la cola; `synced`: ya llegaron datos del servidor desde que se abrió la app
+  unsyncedOrders: string[];
+  syncingOrders: boolean;
+  synced: boolean;
+  orderNotice: OrderNotice | null;
+  // Volver a leer todo del servidor (botón «Reintentar»)
+  reconnect: () => void;
   activity: ActivityItem[];
+}
+
+// Aviso de un cambio de pedido que el servidor no aceptó (se conserva por compatibilidad con la pantalla)
+export interface OrderNotice {
+  id: string;
+  message: string;
 }
 
 const Ctx = createContext<AppState | null>(null);
@@ -372,6 +389,8 @@ export function AppProvider({ children, tiendaId = null }: { children: ReactNode
   });
   const deviceRef = useRef(device);
   deviceRef.current = device;
+  const [unlinkedByRegister, setUnlinkedByRegister] = useState(false);
+  const [synced, setSynced] = useState(false);
   setApiDevice(device?.id ?? null);
   const server = getServer();
 
@@ -457,7 +476,10 @@ export function AppProvider({ children, tiendaId = null }: { children: ReactNode
       setPresence(new Set(dispositivos.filter((d) => d.online).map((d) => d.id)));
       // El dueño quitó este celular desde la caja: deja de estar vinculado
       const mine = deviceRef.current;
-      if (mine && !dispositivos.some((d) => d.id === mine.id)) setDevice(null);
+      if (mine && !dispositivos.some((d) => d.id === mine.id)) {
+        setDevice(null);
+        setUnlinkedByRegister(true);
+      }
       else if (mine) {
         const d = dispositivos.find((x) => x.id === mine.id);
         if (d) setDevice(toDevice(d, dataRef.current.store.register));
@@ -473,6 +495,7 @@ export function AppProvider({ children, tiendaId = null }: { children: ReactNode
     await flushRef.current();
     await pull(true);
     await Promise.all([loadSent(), loadOrders(), loadRegisters()]);
+    setSynced(true);
   }, [pull, loadSent, loadOrders, loadRegisters]);
 
   // ---------- Subir la cola ----------
@@ -607,7 +630,11 @@ export function AppProvider({ children, tiendaId = null }: { children: ReactNode
     const createdSet = new Set(created);
     const products = [...created.map((id) => byId.get(id)!), ...[...byId.values()].filter((p) => !createdSet.has(p.id))];
     const queuedIds = new Set(extraSent.map((x) => x.id));
-    const sent: SentView[] = [...extraSent, ...data.sent.filter((x) => !queuedIds.has(x.id))];
+    // Lo enviado guarda una copia del producto (a veces sin foto): se le pone la foto actual
+    const sent: SentView[] = [...extraSent, ...data.sent.filter((x) => !queuedIds.has(x.id))].map((x) => {
+      const photo = byId.get(x.product.id)?.photo;
+      return photo && photo !== x.product.photo ? { ...x, product: { ...x.product, photo } } : x;
+    });
     return { products, sent, pending: pending.reverse() };
   }, [data.products, data.sent, queue, uploading, device?.id]);
 
@@ -905,6 +932,8 @@ export function AppProvider({ children, tiendaId = null }: { children: ReactNode
     serverStatus,
     linkWithCode,
     unlink,
+    unlinkedByRegister,
+    clearUnlinkedByRegister: () => setUnlinkedByRegister(false),
 
     accounts,
     sendToRegister,
@@ -929,6 +958,11 @@ export function AppProvider({ children, tiendaId = null }: { children: ReactNode
     cancelOrder,
     verifyPickupCode,
     deliverOrder,
+    unsyncedOrders: [],
+    syncingOrders: uploading,
+    synced,
+    orderNotice: null,
+    reconnect: () => void loadAllRef.current(),
     activity,
   };
 

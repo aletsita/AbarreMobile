@@ -1,15 +1,15 @@
-/* Abarré · identidad y tokens de color (estilo formal, tema claro) */
+/* Abarré · identidad y tokens de color (tema claro), iguales a la web: azul #123F8C, marino #0E2547, fondo #F4F6FA */
 :root {
   --ion-font-family: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --t-display: var(--ion-font-family);
+  --t-display: 'Poppins', var(--ion-font-family);
 
-  /* Azul marino institucional */
-  --ion-color-primary: #1f3a8a;
-  --ion-color-primary-rgb: 31, 58, 138;
+  /* Azul de la marca */
+  --ion-color-primary: #123f8c;
+  --ion-color-primary-rgb: 18, 63, 140;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #1b3379;
-  --ion-color-primary-tint: #354e96;
+  --ion-color-primary-shade: #0e3370;
+  --ion-color-primary-tint: #2a5298;
 
   /* Verde sobrio para cobrar y confirmar */
   --ion-color-secondary: #0f6b4f;
@@ -26,74 +26,74 @@
   --ion-color-success-shade: #136f35;
   --ion-color-success-tint: #2c8d50;
 
-  --ion-color-warning: #a16207;
-  --ion-color-warning-rgb: 161, 98, 7;
+  --ion-color-warning: #b07800;
+  --ion-color-warning-rgb: 176, 120, 0;
   --ion-color-warning-contrast: #ffffff;
   --ion-color-warning-contrast-rgb: 255, 255, 255;
-  --ion-color-warning-shade: #8e5606;
-  --ion-color-warning-tint: #aa7220;
+  --ion-color-warning-shade: #7a4b00;
+  --ion-color-warning-tint: #e09a00;
 
-  --ion-color-danger: #b91c1c;
-  --ion-color-danger-rgb: 185, 28, 28;
+  --ion-color-danger: #c62828;
+  --ion-color-danger-rgb: 198, 40, 40;
   --ion-color-danger-contrast: #ffffff;
   --ion-color-danger-contrast-rgb: 255, 255, 255;
-  --ion-color-danger-shade: #a31919;
-  --ion-color-danger-tint: #c03333;
+  --ion-color-danger-shade: #b3261e;
+  --ion-color-danger-tint: #d32f2f;
 
-  --ion-color-dark: #0f1b33;
-  --ion-color-dark-rgb: 15, 27, 51;
+  --ion-color-dark: #0e2547;
+  --ion-color-dark-rgb: 14, 37, 71;
   --ion-color-dark-contrast: #ffffff;
   --ion-color-dark-contrast-rgb: 255, 255, 255;
   --ion-color-dark-shade: #0d182d;
   --ion-color-dark-tint: #273247;
 
-  --ion-background-color: #f3f5f9;
-  --ion-background-color-rgb: 243, 245, 249;
-  --ion-text-color: #0f1b33;
-  --ion-text-color-rgb: 15, 27, 51;
+  --ion-background-color: #f4f6fa;
+  --ion-background-color-rgb: 244, 246, 250;
+  --ion-text-color: #0e2547;
+  --ion-text-color-rgb: 14, 37, 71;
   --ion-toolbar-background: #ffffff;
   --ion-tab-bar-background: #ffffff;
   --ion-item-background: #ffffff;
   --ion-card-background: #ffffff;
-  --ion-border-color: #e3e8ef;
+  --ion-border-color: #e5e8ef;
 
-  --t-ink: #0f1b33;
+  --t-ink: #0e2547;
   --t-on-ink: #ffffff;
-  --t-night: #0f1b33;
+  --t-night: #0e2547;
   --t-night-2: #1b2945;
   --t-night-text: #c3cbdb;
   --t-surface: #ffffff;
   --t-surface-2: #f8fafc;
-  --t-surface-3: #eef2f6;
-  --t-border: #e3e8ef;
-  --t-border-strong: #cbd3df;
-  --t-muted: #5b6678;
-  --t-radius: 16px;
-  --t-radius-sm: 12px;
-  --t-radius-lg: 22px;
+  --t-surface-3: #eef1f6;
+  --t-border: #e5e8ef;
+  --t-border-strong: #c3cad6;
+  --t-muted: #5f6672;
+  --t-radius: 20px;
+  --t-radius-sm: 14px;
+  --t-radius-lg: 24px;
   /* Roles del color: primario (encabezado y acciones), acento (ofertas), fondo de fotos */
-  --t-hero-bg: #1f3a8a;
+  --t-hero-bg: #123f8c;
   --t-on-hero: #ffffff;
   --t-on-hero-muted: rgba(255, 255, 255, 0.78);
   --t-hero-chip: rgba(255, 255, 255, 0.16);
-  --t-accent: #b91c1c;
+  --t-accent: #c62828;
   --t-img-bg: #f1f3f7;
-  --t-shadow: 0 1px 2px rgba(15, 27, 51, 0.04), 0 2px 6px rgba(15, 27, 51, 0.03);
+  --t-shadow: 0 10px 24px rgba(14, 37, 71, 0.08);
   --t-shadow-btn: 0 1px 3px rgba(15, 27, 51, 0.16), 0 4px 10px rgba(15, 27, 51, 0.1);
-  --t-shadow-lift: 0 2px 4px rgba(15, 27, 51, 0.04), 0 12px 28px rgba(15, 27, 51, 0.09);
-  --t-shadow-pop: 0 24px 48px rgba(15, 27, 51, 0.18);
+  --t-shadow-lift: 0 10px 28px rgba(14, 37, 71, 0.1);
+  --t-shadow-pop: 0 24px 48px rgba(14, 37, 71, 0.18);
   --t-side-text: #3b4659;
-  --t-primary-gradient: linear-gradient(180deg, #2b4aa6 0%, #1f3a8a 100%);
+  --t-primary-gradient: linear-gradient(180deg, #1a4fae 0%, #123f8c 100%);
   --t-row-hover: #f6f8fc;
-  --t-primary-bg: #eaeff9;
+  --t-primary-bg: #e8eef8;
   --t-accent-bg: #e3f2ec;
-  --t-success-bg: #e5f4ea;
-  --t-warning-bg: #fbf1dc;
-  --t-warning-text: #7a4a05;
-  --t-danger-bg: #fbe7e7;
+  --t-success-bg: #e3f3e8;
+  --t-warning-bg: #fff4d6;
+  --t-warning-text: #7a4b00;
+  --t-danger-bg: #fde8e8;
   --t-unsynced-bg: #fdf9ef;
-  --t-arrive-bg: #e5f4ea;
-  --t-brand-gradient: linear-gradient(160deg, #233f91 0%, #182d6b 100%);
+  --t-arrive-bg: #e3f3e8;
+  --t-brand-gradient: linear-gradient(135deg, #1a4fae 0%, #123f8c 45%, #0e2547 100%);
 
   --t-content-max: 1080px;
   --t-form-max: 640px;

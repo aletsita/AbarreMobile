@@ -1,17 +1,34 @@
-import { IonButton, IonContent, IonFooter, IonIcon, IonPage, IonSpinner, IonToolbar, useIonRouter, useIonToast } from '@ionic/react';
-import { cartOutline, storefrontOutline } from 'ionicons/icons';
+import { IonButton, IonContent, IonFooter, IonIcon, IonPage, IonSpinner, useIonRouter, useIonToast } from '@ionic/react';
+import { alertCircleOutline, cartOutline, searchOutline, storefrontOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { AppHeader } from '../../components/AppHeader';
-import { EmptyState } from '../../components/EmptyState';
+import { OfflineNotice, ScreenEmpty, ScreenHeader } from '../../components/Screen';
 import { money } from '../../data/models';
-import { Availability, Price, ProductImage, QtyStepper, StoreClosed } from '../components/ui';
+import { photoUrl } from '../../lib/server';
+import { Availability, categoryIcon, LOW_STOCK, Price, QtyStepper, StoreClosed } from '../components/ui';
 import { useCart } from '../lib/cart';
 import { useCatalog } from '../lib/catalog';
+import { useClientSync } from '../lib/useClientSync';
+
+// Foto grande encimada al encabezado: nunca se corta (contain); mientras carga, un esqueleto
+function ProductPhoto({ product }: { product: { name: string; category: string; photo?: string } }) {
+  const [state, setState] = useState<'cargando' | 'lista' | 'rota'>('cargando');
+  const src = product.photo && state !== 'rota' ? photoUrl(product.photo) : undefined;
+  return (
+    <div className={`cs-photo ${src && state === 'cargando' ? 'is-loading' : ''}`}>
+      {src ? (
+        <img src={src} alt={product.name} onLoad={() => setState('lista')} onError={() => setState('rota')} />
+      ) : (
+        <IonIcon icon={categoryIcon(product.category)} className="cs-photo-ph" role="img" aria-label={product.name} />
+      )}
+    </div>
+  );
+}
 
 export default function Producto() {
   const { id } = useParams<{ id: string }>();
   const { byId, loading, error, refresh, closed } = useCatalog();
+  const { state: syncState, online } = useClientSync();
   const cart = useCart();
   const router = useIonRouter();
   const [toast] = useIonToast();
@@ -38,56 +55,87 @@ export default function Producto() {
       </div>
     );
   } else if (!p && error) {
-    body = <EmptyState art="error" title="No pudimos cargar el producto" text={error} action={<IonButton onClick={() => void refresh()}>Reintentar</IonButton>} />;
+    body = (
+      <ScreenEmpty
+        icon={alertCircleOutline}
+        title="No pudimos cargar el producto"
+        text={error}
+        action={<IonButton className="btn-primary" onClick={() => void refresh()}>Reintentar</IonButton>}
+      />
+    );
   } else if (!p) {
-    body = <EmptyState art="search" title="Este producto ya no está en la tienda" action={<IonButton routerLink="/cliente/tienda" routerDirection="back">Volver a la tienda</IonButton>} />;
+    body = (
+      <ScreenEmpty
+        icon={searchOutline}
+        title="Este producto ya no está en la tienda"
+        text="Puede que se haya agotado o que la tienda lo haya quitado."
+        action={<IonButton className="btn-primary" routerLink="/cliente/tienda" routerDirection="back">Volver a la tienda</IonButton>}
+      />
+    );
   } else {
     body = (
-      <div className="cl-detail">
-        <StoreClosed compact />
-        <ProductImage product={p} />
-        <span className="cl-detail-cat">{p.category}</span>
-        <h1>{p.name}</h1>
-        <Price value={p.price} className="cl-detail-price" />
-        <div className="cl-detail-stock">
-          <Availability stock={p.stock} />
-          {inCart > 0 && <span className="muted">{inCart} en tu carrito</span>}
+      <>
+        <ProductPhoto product={p} />
+        <OfflineNotice show={!online} text="Sin conexión. El precio y la disponibilidad pueden no estar al día." />
+        <div className="cs-closed">
+          <StoreClosed compact />
         </div>
-        {p.stock > 0 && left < 1 && <p className="muted">Ya tienes en tu carrito todas las piezas que puedes pedir.</p>}
+
+        <div className="cs-info">
+          <span className="cs-cat">{p.category}</span>
+          <h2 className="cs-name">{p.name}</h2>
+          <Price value={p.price} className="cs-price" />
+          {(p.stock <= LOW_STOCK || inCart > 0) && (
+            <div className="cs-avail-row">
+              {p.stock <= LOW_STOCK && <Availability stock={p.stock} />}
+              {inCart > 0 && (
+                <span className="cs-incart">
+                  <IonIcon icon={cartOutline} aria-hidden="true" />
+                  {inCart} en tu carrito
+                </span>
+              )}
+            </div>
+          )}
+          {p.stock > 0 && left < 1 && <p className="cs-hint is-flush">Ya tienes en tu carrito todas las piezas que puedes pedir.</p>}
+        </div>
 
         {p.description && (
-          <section className="cl-detail-desc">
-            <h2>Descripción</h2>
+          <section className="cs-card cs-desc">
+            <h3>Descripción</h3>
             <p>{p.description}</p>
           </section>
         )}
-        <p className="cl-detail-pickup">
-          <IonIcon icon={storefrontOutline} aria-hidden="true" />
-          <span><strong>Recoge en tienda</strong> y paga al recoger.</span>
+        <p className="cs-pickup">
+          <span className="cs-pickup-icon">
+            <IonIcon icon={storefrontOutline} aria-hidden="true" />
+          </span>
+          <span>
+            <strong>Recoge en tienda</strong> y paga en línea al hacer tu pedido.
+          </span>
         </p>
-      </div>
+      </>
     );
   }
 
-  const canAdd = !!p && p.stock > 0 && left > 0 && !closed;
+  const soldOut = !!p && p.stock < 1;
+  const canAdd = !!p && !soldOut && left > 0 && !closed;
+  const label = soldOut ? 'Agotado' : closed ? 'Tienda cerrada' : left < 1 ? 'Ya está en tu carrito' : `Agregar · ${money(p ? p.price * qty : 0)}`;
 
   return (
-    <IonPage>
-      <AppHeader title="Producto" backHref="/cliente/tienda" />
-      <IonContent>
-        <div className="page-pad is-narrow">{body}</div>
+    <IonPage className="m-screen">
+      <IonContent className="m-screen">
+        <ScreenHeader title="Producto" status={syncState} back="/cliente/tienda" overlap={p ? 'foto' : 'nada'} />
+        <div className="m-col cs-page cs-product">{body}</div>
       </IonContent>
-      {canAdd && (
-        <IonFooter className="action-footer">
-          <IonToolbar>
-            <div className="cl-foot-row">
-              <QtyStepper label="Cantidad" value={qty} max={left} onChange={setQty} />
-              <IonButton className="btn-xl cl-grow" onClick={add}>
-                <IonIcon slot="start" icon={cartOutline} />
-                Agregar · {money(p!.price * qty)}
-              </IonButton>
-            </div>
-          </IonToolbar>
+      {p && (
+        <IonFooter className="cs-totalbar is-product">
+          <div className="cs-totalbar-in">
+            <QtyStepper label="Cantidad" name={p.name} value={qty} max={Math.max(1, left)} onChange={setQty} disabled={!canAdd} />
+            <IonButton className={`btn-primary cs-cta ${soldOut ? 'is-out' : ''}`} onClick={add} disabled={!canAdd}>
+              {canAdd && <IonIcon slot="start" icon={cartOutline} />}
+              {label}
+            </IonButton>
+          </div>
         </IonFooter>
       )}
     </IonPage>

@@ -4,7 +4,7 @@
 .auth-hero {
   position: relative;
   padding: calc(env(safe-area-inset-top) + 28px) 24px 72px;
-  background: linear-gradient(160deg, var(--t-hero-bg) 0%, #142a66 100%);
+  background: var(--t-brand-gradient);
   color: var(--t-on-hero);
   text-align: center;
   animation: auth-in 0.5s ease both;
@@ -26,8 +26,8 @@
 }
 .auth-brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 18px; }
 .auth-brand img { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9); }
-.auth-word { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; }
-.auth-word em { font-style: normal; color: #fca5a5; }
+.auth-word { font-family: 'Poppins', var(--ion-font-family); font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+.auth-word em { font-style: normal; color: #ffb020; }
 .auth-hero h1 { margin: 0 0 6px; font-size: 1.55rem; line-height: 1.2; }
 .auth-hero p { margin: 0 auto; max-width: 320px; font-size: 0.98rem; line-height: 1.45; color: var(--t-on-hero-muted); }
 

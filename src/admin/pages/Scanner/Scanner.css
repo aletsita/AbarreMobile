@@ -1,116 +1,99 @@
-.scan-tools { --min-height: 0; --padding-start: 12px; --padding-end: 12px; --padding-top: 8px; --padding-bottom: 10px; }
-.scan-modes { --background: var(--t-surface-3); border-radius: 999px; padding: 3px; }
-.scan-modes ion-segment-button {
-  --indicator-color: transparent;
-  --background-checked: var(--ion-color-primary);
-  --color: var(--t-muted);
-  --color-checked: var(--ion-color-primary-contrast);
-  --border-radius: 999px;
-  --padding-start: 4px;
-  --padding-end: 4px;
-  min-height: 44px;
-  min-width: 0;
-  border-radius: 999px;
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 650;
-  font-size: 0.84rem;
-}
-.scan-modes ion-segment-button ion-icon { font-size: 17px; margin-inline-end: 6px; }
+/* ---------- Escáner ----------
+   Encabezado azul con la tarjeta de estado → modos encimados → cámara → campo del código → últimos envíos.
+   Todo se desplaza con la página; los tokens (--m-*) vienen de HeroHeader.css. */
 
-.scan-layout { display: flex; flex-direction: column; height: 100%; }
-.scan-camera { flex: 0 0 46%; min-height: 220px; max-height: 400px; transition: flex-basis 0.2s, min-height 0.2s; }
-.scan-layout.is-typing .scan-camera { flex-basis: 0; min-height: 0; overflow: hidden; }
-.scan-panel { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px 16px; }
-.scan-search { position: relative; z-index: 5; }
-.scan-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; margin-top: 4px; }
-.scan-panel-head h2 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.015em; }
-.scan-panel-head ion-toggle { font-weight: 600; font-size: 0.88rem; }
-.scan-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 44px;
-  border: 0;
-  background: none;
-  color: var(--ion-color-primary);
-  font: inherit;
-  font-weight: 650;
-  font-size: 0.88rem;
-}
-.scan-help { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
-.scan-help p {
-  margin: 0;
-  padding: 12px 14px;
-  border: 0;
-  border-radius: var(--t-radius);
-  background: var(--t-primary-bg);
-  color: var(--ion-text-color);
-  line-height: 1.5;
-  font-size: 0.9rem;
-}
-.scan-panel .empty-state { padding: 4px 16px; }
-.scan-panel .empty-art svg { width: 100px; height: 75px; }
-
-.scan-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--t-border); border-radius: var(--t-radius-lg); background: var(--t-surface); box-shadow: var(--t-shadow); overflow: hidden; }
-.scan-list li { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; animation: row-in 0.25s ease-out; }
-.scan-list li + li { border-top: 1px solid var(--t-border); }
-@keyframes row-in { from { transform: translateY(-4px); opacity: 0; } }
-.scan-list-name { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 0.8rem; }
-.scan-list .pthumb { border-radius: 10px; }
-.scan-list-stock { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.scan-list-name strong { font-size: 0.9rem; line-height: 1.25; }
-.scan-batch-qty { display: flex; align-items: center; border-radius: 999px; background: var(--t-surface-3); }
-.scan-batch-qty button {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--ion-color-primary);
-  font-size: 19px;
-}
-.scan-batch-qty span { min-width: 32px; text-align: center; font-weight: 800; color: var(--ion-color-success-shade); }
-
-@media (min-width: 768px), (orientation: landscape) and (max-height: 520px) {
-  .scan-layout { flex-direction: row; }
-  .scan-camera { flex: 1 1 55%; max-height: none; min-height: 0; }
-  .scan-layout.is-typing .scan-camera { flex-basis: 55%; }
-  .scan-panel { flex: 1 1 45%; max-width: 520px; }
-}
-.scan-camera { position: relative; }
-
-/* Tarjeta de estado: conexión con la caja y la cuenta que tiene en pantalla (ahí cae lo que se envía) */
+/* Tarjeta de estado dentro del encabezado: conexión con la caja y la cuenta en pantalla (ahí cae lo que se envía) */
 .scan-status {
   display: flex;
   align-items: center;
   gap: 12px;
+  box-sizing: border-box;
   width: 100%;
-  min-height: 58px;
-  margin-bottom: 10px;
-  padding: 8px 12px;
-  border: 1px solid var(--t-border);
-  border-radius: var(--t-radius);
-  background: var(--t-surface-2);
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
   font: inherit;
-  color: var(--ion-text-color);
   text-align: left;
 }
-.scan-status-icon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--t-primary-bg); color: var(--ion-color-primary); font-size: 20px; }
+.scan-status-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #fff; color: #123f8c; font-size: 22px; }
 .scan-status-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
-.scan-status-text small { display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 650; }
-.scan-status-text strong { font-size: 0.98rem; font-weight: 750; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.scan-status-count { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--t-surface); border: 1px solid var(--t-border); font-size: 0.78rem; font-weight: 700; color: var(--t-muted); }
-.scan-status-go { flex: none; font-size: 18px; color: var(--t-muted); }
-.scan-status.is-on .scan-status-text small { color: var(--ion-color-success-shade); }
-.scan-status.is-wait .scan-status-text small { color: var(--t-warning-text); }
-.scan-status.is-off { border-color: rgba(var(--ion-color-danger-rgb), 0.3); background: var(--t-danger-bg); cursor: pointer; }
-.scan-status.is-off .scan-status-icon { background: rgba(var(--ion-color-danger-rgb), 0.14); color: var(--ion-color-danger); }
-.scan-status.is-off small { color: var(--t-muted); }
-.scan-link-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
-.scan-status.is-on .scan-link-dot { box-shadow: 0 0 0 3px rgba(var(--ion-color-success-rgb), 0.18); }
+.scan-status-text small { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: #dce6f8; }
+.scan-status-text strong { overflow: hidden; font-family: var(--m-display); font-size: 18px; line-height: 24px; font-weight: 700; color: #fff; text-overflow: ellipsis; white-space: nowrap; }
+.scan-status.is-on .scan-status-text small { color: #c9f1d6; }
+.scan-link-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #9fb3d9; }
+.scan-status.is-on .scan-link-dot { background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25); }
+.scan-status-count { flex: none; display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 999px; background: #fff; color: #123f8c; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.scan-status-go { flex: none; font-size: 20px; color: #fff; }
+/* Sin vincular: es un botón que lleva a vincular */
+.scan-status.is-off { min-height: 44px; cursor: pointer; }
+.scan-status.is-off .scan-status-icon { color: #c62828; }
 
-.scan-list-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
-.scan-list-to { color: var(--t-muted); font-size: 0.76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+/* ---------- Modos (IonSegment dentro de .m-segbar) ---------- */
+.scan-modes ion-segment-button ion-icon { font-size: 20px; }
+
+/* ---------- Cámara ---------- */
+.scan-camera { position: relative; height: 230px; margin: 16px 16px 0; border-radius: 28px; overflow: hidden; transition: height 0.2s, margin 0.2s; }
+/* Mientras se escribe, la cámara se pliega (como antes) */
+.scan-layout.is-typing .scan-camera { height: 0; margin-top: 0; }
+.scan-camera .scanner { height: 100%; background: radial-gradient(120% 120% at 50% 0%, #17315f 0%, #0e2547 70%); }
+.scan-camera .scanner-frame { width: min(240px, 70%); height: 130px; border-radius: 12px; box-shadow: none; }
+.scan-camera .corner { width: 36px; height: 36px; border-color: #fff; border-width: 4px; }
+.scan-camera .corner.tl { border-top-left-radius: 12px; }
+.scan-camera .corner.tr { border-top-right-radius: 12px; }
+.scan-camera .corner.bl { border-bottom-left-radius: 12px; }
+.scan-camera .corner.br { border-bottom-right-radius: 12px; }
+.scan-camera .scan-line { left: 8%; right: 8%; height: 2px; background: #ffb020; box-shadow: 0 0 14px 2px rgba(255, 176, 32, 0.55); animation: scan-bob 2.4s ease-in-out infinite alternate; }
+@keyframes scan-bob { from { top: 12%; } to { top: 86%; } }
+/* Cápsula de avisos arriba al centro */
+.scan-camera .scanner-top { top: 12px; justify-content: center; }
+.scan-camera .scanner-hint { gap: 6px; height: 34px; box-sizing: border-box; max-width: calc(100% - 56px); padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.14); color: #e6eefb; font-size: 12px; font-weight: 600; }
+.scan-camera .scanner-hint ion-icon { font-size: 16px; }
+.scan-camera .scanner-hint.is-ok { border-color: transparent; background: #15803d; color: #fff; }
+.scan-camera .scanner-top .scanner-icon-btn { position: absolute; right: 0; }
+/* Sin cámara (cerrada, abriendo, sin permiso, no hay): compacto para caber en 230 px */
+.scan-camera .scanner-state { gap: 6px; padding: 16px 20px; color: #9fb3d9; font-size: 12px; line-height: 16px; }
+.scan-camera .scanner-state > ion-icon { margin: 0; font-size: 26px; color: #e6eefb; }
+.scan-camera .scanner-state strong { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px; background: rgba(255, 255, 255, 0.14); color: #e6eefb; font-size: 12px; font-weight: 600; }
+.scan-camera .scanner-state button { min-height: 44px; margin-top: 4px; padding: 0 16px; font-size: 14px; }
+
+/* ---------- Campo del código ---------- */
+.scan-search { position: relative; z-index: 5; margin: 16px 16px 0; }
+.scan-search .bsearch-box { gap: 10px; height: 64px; padding: 0 10px 0 18px; border: 0; border-radius: 999px; background: var(--m-surface); box-shadow: var(--m-shadow); }
+.scan-search .bsearch-box.is-focused,
+.scan-search .bsearch-box:focus-within { box-shadow: var(--m-shadow), 0 0 0 2px var(--m-bg), 0 0 0 4px var(--m-blue); }
+.scan-search .bsearch-icon { font-size: 24px; color: var(--m-blue); }
+.scan-search .bsearch input { font-size: 16px; font-weight: 500; color: var(--m-ink); }
+.scan-search .bsearch input::placeholder { color: var(--m-placeholder); opacity: 1; }
+.scan-search .bsearch-btn { width: 44px; height: 44px; }
+.scan-search .bsearch-kb { background: var(--m-bg); color: var(--m-muted); }
+.scan-search .bsearch-kb span { font-size: 16px; font-weight: 600; }
+.scan-search .bsearch-send { background: var(--m-blue); }
+.scan-search .bsearch-send:not(:disabled):hover { background: var(--m-blue-hover); }
+.scan-search .bsearch-list { border-radius: 20px; }
+
+/* ---------- Últimos envíos y resultados de los otros modos ---------- */
+.scan-panel { padding: 20px 16px 0; }
+.scan-panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 4px 10px; }
+.scan-panel-head h2 { margin: 0; font-family: var(--m-display); font-size: 18px; line-height: 24px; font-weight: 700; color: var(--m-ink); }
+.scan-panel-head ion-toggle { align-self: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--m-ink); }
+.scan-more { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--m-blue); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.scan-more ion-icon { font-size: 16px; }
+.scan-list-to { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.scan-panel .m-row { animation: row-in 0.25s ease-out; }
+@keyframes row-in { from { transform: translateY(-4px); opacity: 0; } }
+
+.scan-help { display: flex; flex-direction: column; gap: 12px; }
+.scan-help p { margin: 0; padding: 14px 16px; border-radius: 20px; background: var(--m-blue-soft); color: var(--m-ink); font-size: 14px; line-height: 1.5; }
+
+.scan-batch-qty { flex: none; display: flex; align-items: center; border-radius: 999px; background: var(--m-bg); }
+.scan-batch-qty button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--m-blue); font-size: 19px; cursor: pointer; }
+.scan-batch-qty span { min-width: 28px; font-family: var(--m-display); font-weight: 700; text-align: center; color: var(--m-ok-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-camera { transition: none; }
+  .scan-camera .scan-line { animation: none; top: 50%; }
+  .scan-panel .m-row { animation: none; }
+}

@@ -1,6 +1,7 @@
 import { IonRouterOutlet } from '@ionic/react';
 import { Redirect, Route } from 'react-router-dom';
 import { SyncToaster } from './components/SyncToaster';
+import { UnlinkWatcher } from './components/UnlinkWatcher';
 import { useSession } from '../session/SessionContext';
 import { AppProvider, useApp } from './context/AppContext';
 import MobileTabs from './MobileTabs';
@@ -32,6 +33,7 @@ export default function AdminApp() {
         </Route>
       </IonRouterOutlet>
       <SyncToaster />
+      <UnlinkWatcher />
     </AppProvider>
   );
 }

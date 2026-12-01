@@ -54,6 +54,8 @@ export const api = {
   catalog: () => call<CatalogProduct[]>('GET', '/catalogo'),
   // Solo personal de la tienda (403 para clientes). 409 si está en una cuenta o apartado en un pedido.
   deleteProduct: (id: string) => call<void>('DELETE', `/productos/${encodeURIComponent(id)}`),
+  // El celular se desvincula: la caja lo quita de «Dispositivos» (el mismo DELETE que usa la caja)
+  removeDevice: (id: string) => call<void>('DELETE', `/dispositivos/${encodeURIComponent(id)}`),
   store: () => call<StoreStatus>('GET', '/tienda'),
   orders: () => call<Order[]>('GET', '/pedidos'),
   order: (id: string) => call<Order>('GET', `/pedidos/${encodeURIComponent(id)}`),

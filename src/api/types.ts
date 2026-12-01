@@ -54,6 +54,7 @@ export interface OrderPayment {
   method: 'en_linea';
   status: PaymentStatus;
   amount?: number; // lo que cobró el proveedor
+  refundDue?: number; // lo que sobró tras cambiar el pedido (se agotó algo) y se devuelve a la tarjeta
   paidAt?: string;
 }
 
@@ -153,4 +154,6 @@ export const needsAction = (o: Order) => hasIssue(o) || (o.status === 'cancelado
 export const isActive = (o: Order) => (o.status !== 'entregado' && o.status !== 'cancelado') || needsAction(o);
 export const isPaid = (o: Order) => o.payment?.status === 'pagado';
 // Todavía no hay pago confirmado: la tienda no lo ve hasta que el servidor reciba la confirmación
+// Lo que el cliente todavía tiene pagado y puede usar al cambiar su pedido (lo cobrado menos lo que se le devuelve)
+export const paidCredit = (o: Order) => (isPaid(o) ? Math.round(((o.payment?.amount ?? o.total) - (o.payment?.refundDue ?? 0)) * 100) / 100 : null);
 export const awaitingPayment = (o: Order) => o.status !== 'cancelado' && (o.payment?.status === 'pendiente_de_pago' || o.payment?.status === 'fallido');

@@ -19,6 +19,7 @@ import Perfil from './pages/Perfil';
 import Producto from './pages/Producto';
 import Tienda from './pages/Tienda';
 import './client.css';
+import './screens.css';
 
 function ClientTabs() {
   const { count } = useCart();
@@ -42,12 +43,12 @@ function ClientTabs() {
         <IonTabButton tab="carrito" href="/cliente/carrito">
           <IonIcon icon={cartOutline} />
           <IonLabel>Carrito</IonLabel>
-          {count > 0 && <IonBadge color="secondary">{count}</IonBadge>}
+          {count > 0 && <IonBadge className="tab-badge is-danger">{count}</IonBadge>}
         </IonTabButton>
         <IonTabButton tab="pedidos" href="/cliente/pedidos">
           <IonIcon icon={receiptOutline} />
           <IonLabel>Mis pedidos</IonLabel>
-          {active > 0 && <IonBadge color="warning">{active}</IonBadge>}
+          {active > 0 && <IonBadge className="tab-badge is-danger">{active}</IonBadge>}
         </IonTabButton>
         <IonTabButton tab="perfil" href="/cliente/perfil">
           <IonIcon icon={personCircleOutline} />

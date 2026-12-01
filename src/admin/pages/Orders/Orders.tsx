@@ -1,11 +1,9 @@
 import {
-  IonButton,
   IonContent,
   IonFab,
   IonIcon,
   IonPage,
   IonSearchbar,
-  IonToolbar,
   useIonActionSheet,
   useIonAlert,
   useIonRouter,
@@ -13,22 +11,24 @@ import {
 } from "@ionic/react";
 import {
   alertCircleOutline,
-  bagCheckOutline,
   cashOutline,
-  checkmarkDoneOutline,
   closeCircleOutline,
   createOutline,
-  flameOutline,
   globeOutline,
   hourglassOutline,
+  linkOutline,
   qrCodeOutline,
-  timeOutline,
+  receiptOutline,
+  refreshOutline,
+  searchOutline,
+  syncOutline,
   warningOutline,
 } from "ionicons/icons";
-import { useEffect, useState } from "react";
-import { AppHeader } from "../../../components/AppHeader";
-import { EmptyState } from "../../../components/EmptyState";
-import { isToday, money, time } from "../../../data/models";
+import { useEffect, useRef, useState } from "react";
+import { HeroHeader } from "../../../components/HeroHeader";
+import { OfflineNotice } from "../../../components/Screen";
+import { SyncPill } from "../../../components/SyncPill";
+import { initials, isToday, money, shortDate, time } from "../../../data/models";
 import {
   ACTIVE_STATUSES,
   isPaidOnline,
@@ -39,53 +39,44 @@ import {
 } from "../../../data/pickup";
 import { shortfallText } from "../../../domain/stock";
 import { useApp } from "../../context/AppContext";
+import { useStoreSync } from "../../lib/useStoreSync";
 import "./Orders.css";
 
 // Filtro de la lista: una etapa a la vez para no buscar los listos hasta abajo
 type View = "pendiente" | "preparando" | "listo" | "entregados";
 
-const FILTERS: { id: View; label: string; empty: string; icon: string }[] = [
+const FILTERS: { id: View; label: string; empty: string }[] = [
   {
     id: "pendiente",
     label: "Pendientes",
     empty: "No hay pedidos nuevos por empezar.",
-    icon: timeOutline,
   },
   {
     id: "preparando",
     label: "Preparando",
     empty: "No estás preparando ningún pedido.",
-    icon: flameOutline,
   },
   {
     id: "listo",
     label: "Listos",
     empty: "Ningún pedido espera a que lo recojan.",
-    icon: bagCheckOutline,
   },
   {
     id: "entregados",
-    label: "Entregados hoy",
+    label: "Entregados",
     empty: "Aún no se entregan pedidos hoy.",
-    icon: checkmarkDoneOutline,
   },
 ];
 
-const PREVIEW_ITEMS = 3;
-const NEW_MS = 2 * 60000;
+// Barra de avance de cada tarjeta
+const STEPS = [
+  ["pendiente", "Nuevo"],
+  ["preparando", "Preparando"],
+  ["listo", "Listo"],
+  ["entregado", "Entregado"],
+] as const;
 
-function ago(iso: string, now: number) {
-  const min = Math.floor((now - Date.parse(iso)) / 60000);
-  if (min < 1) return "ahora";
-  if (min < 60) return `hace ${min} min`;
-  const h = Math.floor(min / 60);
-  return h < 24
-    ? `hace ${h} h`
-    : new Date(iso).toLocaleDateString("es-MX", {
-        day: "numeric",
-        month: "short",
-      });
-}
+const PREVIEW_ITEMS = 3;
 
 // Pide y recoge desde el celular de la tienda: preparar los pedidos y entregarlos escaneando el QR del cliente
 export default function Orders() {
@@ -98,6 +89,10 @@ export default function Orders() {
     online,
     serverStatus,
     thisDevice,
+    unsyncedOrders,
+    synced,
+    orderNotice,
+    reconnect,
   } = useApp();
   const [sheet] = useIonActionSheet();
   const [alert] = useIonAlert();
@@ -105,13 +100,27 @@ export default function Orders() {
   const [toast] = useIonToast();
   const [chosen, setChosen] = useState<View>();
   const [query, setQuery] = useState("");
-  const [now, setNow] = useState(Date.now());
   const connected = online && serverStatus === "conectado" && !!thisDevice;
 
+  // Estado de la sincronización con la web (píldora del encabezado), el mismo de Actividad
+  const { state: syncState } = useStoreSync();
+  // Primera carga (sin datos guardados todavía) y error con internet pero sin respuesta del servidor
+  const loading = !synced && online && serverStatus === "conectando" && orders.length === 0;
+  const failed = !!thisDevice && online && serverStatus === "sin-respuesta";
+
+  // Un cambio hecho sin conexión que el servidor no aceptó al reconectar: gana el servidor y se avisa
+  const shownNotice = useRef(orderNotice?.id);
   useEffect(() => {
-    const t = window.setInterval(() => setNow(Date.now()), 30000);
-    return () => window.clearInterval(t);
-  }, []);
+    if (!orderNotice || shownNotice.current === orderNotice.id) return;
+    shownNotice.current = orderNotice.id;
+    void toast({
+      message: orderNotice.message,
+      duration: 4000,
+      color: "warning",
+      position: "top",
+      cssClass: "toast-app",
+    });
+  }, [orderNotice, toast]);
 
   const active = orders.filter((o) => ACTIVE_STATUSES.includes(o.status));
   const delivered = orders
@@ -159,20 +168,26 @@ export default function Orders() {
 
   const [busy, setBusy] = useState<string>();
 
+  const needConnection = (message: string) =>
+    void toast({
+      message,
+      duration: 2500,
+      color: "warning",
+      position: "top",
+      cssClass: "toast-app",
+    });
+
+  // Empezar a preparar y marcar listo funcionan sin conexión (se guardan y se envían al reconectar);
+  // entregar sí necesita conexión: se cobra y se revisa el código del cliente
   const act = async (o: PickupOrder) => {
     if (busy) return;
-    if (!connected) {
-      void toast({
-        message: "Necesitas conexión con la caja para mover pedidos.",
-        duration: 2500,
-        color: "warning",
-        position: "top",
-        cssClass: "toast-app",
-      });
-      return;
-    }
-    if (o.status === "listo")
+    if (o.status === "listo") {
+      if (!connected)
+        return needConnection("Necesitas conexión con la caja para entregar pedidos.");
       return router.push(`/movil/entregar?pedido=${encodeURIComponent(o.id)}`);
+    }
+    if (!thisDevice)
+      return needConnection("Vincula este celular con la caja para mover pedidos.");
     setBusy(o.id);
     const r = await advanceOrder(o.id);
     setBusy(undefined);
@@ -190,11 +205,12 @@ export default function Orders() {
       return;
     }
     void toast({
-      message:
-        o.status === "pendiente"
+      message: r.offline
+        ? `${o.folio}: guardado en el celular. Se envía a la web al reconectar.`
+        : o.status === "pendiente"
           ? `${o.folio}: empezaste a prepararlo`
           : `${o.folio} listo. Le avisamos a ${o.customer.name}.`,
-      duration: 2000,
+      duration: r.offline ? 3000 : 2000,
       color: "success",
       position: "top",
       cssClass: "toast-app",
@@ -209,7 +225,7 @@ export default function Orders() {
       position: "top",
       cssClass: "toast-app",
     });
-  const failed = (message: string) =>
+  const fail = (message: string) =>
     void toast({
       message,
       duration: 4000,
@@ -220,16 +236,8 @@ export default function Orders() {
 
   // Igual que en la caja: si se agotó algo se avisa al cliente y el pedido sigue; si no, se cancela con un motivo
   const problem = (o: PickupOrder) => {
-    if (!connected) {
-      void toast({
-        message: "Necesitas conexión con la caja para mover pedidos.",
-        duration: 2500,
-        color: "warning",
-        position: "top",
-        cssClass: "toast-app",
-      });
-      return;
-    }
+    if (!connected)
+      return needConnection("Necesitas conexión con la caja para mover pedidos.");
     void sheet({
       header: `Problema con ${o.folio}`,
       buttons: [
@@ -267,7 +275,7 @@ export default function Orders() {
           handler: (missing: string[]) => {
             if (!missing?.length) return false;
             void reportShortage(o.id, missing).then((r) =>
-              r.ok ? done(`Le avisamos a ${o.customer.name}`) : failed(r.message),
+              r.ok ? done(`Le avisamos a ${o.customer.name}`) : fail(r.message),
             );
           },
         },
@@ -295,119 +303,165 @@ export default function Orders() {
           handler: ({ note }: { note?: string }) => {
             if (!note?.trim()) return false;
             void cancelOrder(o.id, note).then((r) =>
-              r.ok ? done(`${o.folio} cancelado. Le avisamos a ${o.customer.name}.`) : failed(r.message),
+              r.ok ? done(`${o.folio} cancelado. Le avisamos a ${o.customer.name}.`) : fail(r.message),
             );
           },
         },
       ],
     });
 
+  const steps = (o: PickupOrder) => {
+    const current = STEPS.findIndex(([s]) => s === o.status);
+    return (
+      <ol className="mo-steps" aria-label={`Etapa: ${ORDER_STATUS_LABEL[o.status]}`}>
+        {STEPS.map(([s, label], i) => (
+          <li
+            key={s}
+            className={`${i <= current ? "is-done" : ""} ${i === current ? "is-current" : ""}`}
+            aria-current={i === current ? "step" : undefined}
+          >
+            <span className="mo-seg" aria-hidden="true" />
+            {label}
+          </li>
+        ))}
+      </ol>
+    );
+  };
+
   const card = (o: PickupOrder) => {
     const rest = o.items.length - PREVIEW_ITEMS;
-    const fresh =
-      o.status === "pendiente" && now - Date.parse(o.createdAt) < NEW_MS;
     const missing = !o.issue && shortage(o);
+    const unsynced = unsyncedOrders.includes(o.id);
     return (
-      <li
-        key={o.id}
-        className={`mo-card ${o.issue ? "is-waiting" : ""} ${fresh ? "is-new" : ""}`}
-      >
-        <div className="mo-card-top">
-          <strong>{o.folio}</strong>
-          <span className="muted">{ago(o.createdAt, now)}</span>
-          <strong className="money mo-total">{money(o.total)}</strong>
+      <li key={o.id} className={`mo-card ${o.issue ? "is-waiting" : ""}`}>
+        {steps(o)}
+        <div className="mo-who">
+          <span className="mo-avatar" aria-hidden="true">
+            {initials(o.customer.name)}
+          </span>
+          <span className="mo-who-text">
+            <strong>{o.customer.name}</strong>
+            <small>
+              {o.folio} · {shortDate(o.createdAt)}
+            </small>
+          </span>
+          <strong className="mo-total">{money(o.total)}</strong>
         </div>
-        <span className="mo-who">{o.customer.name}</span>
         <ul className="mo-items">
           {o.items.slice(0, PREVIEW_ITEMS).map((i) => (
             <li
               key={i.productId}
               className={o.issue?.missing.includes(i.productId) ? "is-out" : ""}
             >
-              <b>{i.qty}×</b> {i.name}
+              <b>{i.qty}×</b>
+              <span>{i.name}</span>
             </li>
           ))}
-          {rest > 0 && <li className="muted">y {rest} más</li>}
+          {rest > 0 && <li className="mo-more">y {rest} más</li>}
         </ul>
         {o.note && <p className="mo-note">“{o.note}”</p>}
         <div className="mo-flags">
+          {unsynced && (
+            <span className="mo-flag is-unsynced">
+              <IonIcon icon={syncOutline} aria-hidden="true" />
+              Por enviar a la web
+            </span>
+          )}
           {o.issue && (
             <span className="mo-flag is-waiting">
-              <IonIcon icon={hourglassOutline} />
+              <IonIcon icon={hourglassOutline} aria-hidden="true" />
               Esperando al cliente: se agotó un producto
             </span>
           )}
           {missing && (
             <span className="mo-flag is-warn">
-              <IonIcon icon={warningOutline} />
+              <IonIcon icon={warningOutline} aria-hidden="true" />
               Falta existencia
             </span>
           )}
           {o.editedAt && !o.issue && (
             <span className="mo-flag is-edited">
-              <IonIcon icon={createOutline} />
+              <IonIcon icon={createOutline} aria-hidden="true" />
               El cliente cambió productos
             </span>
           )}
           {ACTIVE_STATUSES.includes(o.status) &&
             (isPaidOnline(o) ? (
               <span className="mo-flag is-paid">
-                <IonIcon icon={globeOutline} />
+                <IonIcon icon={globeOutline} aria-hidden="true" />
                 Pagado en línea
               </span>
             ) : (
               <span className="mo-flag is-cash">
-                <IonIcon icon={cashOutline} />
+                <IonIcon icon={cashOutline} aria-hidden="true" />
                 Se paga al recoger
               </span>
             ))}
         </div>
         {!o.issue && (
-          <IonButton
-            expand="block"
+          <button
+            type="button"
             className="mo-act"
-            color={o.status === "listo" ? "success" : "primary"}
-            fill={o.status === "listo" ? "solid" : "outline"}
             disabled={busy === o.id}
             onClick={() => void act(o)}
           >
             {o.status === "listo" && (
-              <IonIcon slot="start" icon={qrCodeOutline} />
+              <IonIcon icon={qrCodeOutline} aria-hidden="true" />
             )}
             {o.status === "listo"
               ? "Escanear QR y entregar"
               : ORDER_NEXT_ACTION[o.status as keyof typeof ORDER_NEXT_ACTION]}
-          </IonButton>
+          </button>
         )}
-        <IonButton
-          expand="block"
-          fill="clear"
-          color="danger"
-          size="small"
+        <button
+          type="button"
           className="mo-problem"
           onClick={() => problem(o)}
         >
-          <IonIcon slot="start" icon={alertCircleOutline} />
+          <IonIcon icon={alertCircleOutline} aria-hidden="true" />
           Problema con el pedido
-        </IonButton>
+        </button>
       </li>
     );
   };
 
+  const skeleton = (i: number) => (
+    <li key={i} className="mo-card is-skeleton" aria-hidden="true">
+      <span className="mo-skel is-steps" />
+      <div className="mo-who">
+        <span className="mo-skel is-avatar" />
+        <span className="mo-who-text">
+          <span className="mo-skel is-line" />
+          <span className="mo-skel is-short" />
+        </span>
+      </div>
+      <span className="mo-skel is-box" />
+      <span className="mo-skel is-button" />
+    </li>
+  );
+
   return (
-    <IonPage>
-      <AppHeader title="Pedidos">
-        {/* Buscador y filtros en filas separadas, cada una con su fondo: no se enciman con la lista */}
-        <IonToolbar className="mo-bar">
-          <IonSearchbar
-            className="mo-search"
-            value={query}
-            onIonInput={(e) => setQuery(e.detail.value ?? "")}
-            placeholder="Folio, cliente o producto"
-            aria-label="Buscar pedidos"
+    <IonPage className="m-screen">
+      <IonContent className="m-screen">
+        <div className="m-col mo-page">
+          <HeroHeader
+            title="Pedidos"
+            badge={<SyncPill state={syncState} />}
+            offlineBar={false}
           />
-        </IonToolbar>
-        <IonToolbar className="mo-bar is-filters">
+
+          {/* Buscador, encimado al encabezado */}
+          <div className="m-search-wrap">
+            <IonSearchbar
+              className="m-search"
+              value={query}
+              onIonInput={(e) => setQuery(e.detail.value ?? "")}
+              placeholder="Folio, cliente o producto"
+              aria-label="Buscar pedidos"
+              showClearButton="always"
+            />
+          </div>
+
           <div
             className="mo-filters"
             role="tablist"
@@ -422,57 +476,73 @@ export default function Orders() {
                 className={`mo-filter is-${f.id} ${view === f.id ? "is-active" : ""}`}
                 onClick={() => setChosen(f.id)}
               >
-                <IonIcon icon={f.icon} aria-hidden="true" />
-                {f.label}
-                <span className="mo-count">{count(f.id)}</span>
+                <span className="mo-dot" aria-hidden="true" />
+                <span className="mo-filter-foot">
+                  <strong>{count(f.id)}</strong>
+                  <span>{f.label}</span>
+                </span>
               </button>
             ))}
           </div>
-        </IonToolbar>
-      </AppHeader>
-      <IonContent>
-        <div className="page-pad is-narrow stack mo-page">
+
           {!thisDevice && (
-            <p className="mo-off">
+            <p className="mo-off is-link">
+              <IonIcon icon={linkOutline} aria-hidden="true" />
               Vincula este celular con la caja para ver y entregar los pedidos.
             </p>
           )}
-          {thisDevice && !connected && (
-            <p className="mo-off">
-              Sin conexión con la caja. Lo que ves puede no estar al día.
-            </p>
+          {thisDevice && <OfflineNotice show={!online} />}
+          {failed && (
+            <div className="mo-error" role="alert">
+              <p>No pudimos conectar con la web. Lo que ves puede no estar al día.</p>
+              <button type="button" onClick={reconnect}>
+                <IonIcon icon={refreshOutline} aria-hidden="true" />
+                Reintentar
+              </button>
+            </div>
           )}
 
-          {list.length === 0 ? (
-            <EmptyState
-              art={q ? "search" : "cart"}
-              title={
-                q
-                  ? "Ningún pedido coincide"
-                  : `Sin pedidos ${filter.label.toLowerCase()}`
-              }
-              text={
-                q
-                  ? "Revisa el folio o el nombre, o busca en otra etapa."
-                  : active.length || view === "entregados"
-                    ? filter.empty
-                    : "Los pedidos que hagan tus clientes desde la app aparecen aquí."
-              }
-            />
+          {loading ? (
+            <ul className="mo-list" aria-busy="true" aria-label="Cargando pedidos">
+              {[0, 1].map(skeleton)}
+            </ul>
+          ) : list.length === 0 ? (
+            <div className="m-rows mo-empty">
+              <div className="m-empty">
+                <span className="m-empty-icon">
+                  <IonIcon icon={q ? searchOutline : receiptOutline} aria-hidden="true" />
+                </span>
+                <h2>
+                  {q
+                    ? "Ningún pedido coincide"
+                    : `Sin pedidos ${filter.label.toLowerCase()}`}
+                </h2>
+                <p>
+                  {q
+                    ? "Revisa el folio o el nombre, o busca en otra etapa."
+                    : active.length || view === "entregados"
+                      ? filter.empty
+                      : "Los pedidos que hagan tus clientes desde la app aparecen aquí."}
+                </p>
+              </div>
+            </div>
           ) : view === "entregados" ? (
             <ul className="mo-done">
               {list.map((o) => (
-                <li key={o.id}>
-                  <span>
+                <li key={o.id} className="mo-card">
+                  <span className="mo-avatar" aria-hidden="true">
+                    {initials(o.customer.name)}
+                  </span>
+                  <span className="mo-done-text">
                     <strong>
                       {o.folio} · {o.customer.name}
                     </strong>
-                    <small className="muted">
+                    <small>
                       {ORDER_STATUS_LABEL[o.status]} ·{" "}
                       {time(o.deliveredAt ?? o.updatedAt)}
                     </small>
                   </span>
-                  <strong className="money">{money(o.total)}</strong>
+                  <strong className="mo-total">{money(o.total)}</strong>
                 </li>
               ))}
             </ul>

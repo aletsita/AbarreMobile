@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ApiError, errorMessage } from '../../api/errors';
 import { awaitingPayment, hasIssue, isPaid, ORDER_STEPS, STATUS_LABEL, type Order, type OrderStatus } from '../../api/types';
-import { AppHeader } from '../../components/AppHeader';
+import { OfflineNotice, ScreenHeader } from '../../components/Screen';
 import { EmptyState } from '../../components/EmptyState';
 import { money } from '../../data/models';
 import { PaymentStatus } from '../components/PaymentStatus';
@@ -13,6 +13,7 @@ import { PickupCode } from '../components/PickupCode';
 import { dateTime, StatusChip } from '../components/ui';
 import { useCatalog } from '../lib/catalog';
 import { useOrders } from '../lib/orders';
+import { useClientSync } from '../lib/useClientSync';
 
 const STEP_TEXT: Record<OrderStatus, string> = {
   pendiente: 'La tienda recibió tu pedido.',
@@ -33,6 +34,7 @@ function IssueNotice({ order }: { order: Order }) {
   const missingIds = order.issue?.missing ?? [];
   const missing = order.items.filter((i) => missingIds.includes(i.productId));
   const kept = order.items.filter((i) => !missingIds.includes(i.productId));
+  const missingTotal = missing.reduce((t, i) => t + i.price * i.qty, 0);
 
   const run = async (fn: () => Promise<Order>, done: string) => {
     setBusy(true);
@@ -50,7 +52,7 @@ function IssueNotice({ order }: { order: Order }) {
     void showAlert({
       tone: 'info',
       title: 'Quitar lo agotado',
-      message: `Tu pedido seguirá con ${kept.length} ${kept.length === 1 ? 'producto' : 'productos'}.`,
+      message: `Tu pedido seguirá con ${kept.length} ${kept.length === 1 ? 'producto' : 'productos'}.${isPaid(order) ? ` Te devolvemos ${money(missingTotal)} a tu tarjeta.` : ''}`,
       primary: 'Quitar y seguir',
       secondary: 'Volver',
     }).then((ok) => ok && void run(() => change(order.id, kept.map((i) => ({ productId: i.productId, qty: i.qty }))), 'Listo. La tienda sigue con tu pedido.'));
@@ -82,14 +84,16 @@ function IssueNotice({ order }: { order: Order }) {
         ))}
       </ul>
       {closed && <p className="cl-cancel-done">La tienda está cerrada por ahora. Podrás responder cuando vuelva a abrir.</p>}
-      {isPaid(order) && <p className="cl-cancel-done">Tu pedido ya está pagado: si lo cancelas, te devolvemos tu dinero.</p>}
-      {!isPaid(order) && (
-        <IonButton expand="block" className="btn-lg" routerLink={`/cliente/pedido/${order.id}/cambiar`} disabled={busy || closed}>
-          <IonIcon slot="start" icon={swapHorizontalOutline} />
-          Elegir otro producto
-        </IonButton>
+      {isPaid(order) && (
+        <p className="cl-cancel-done">
+          Tu pedido ya está pagado. Si eliges algo más barato o quitas lo agotado, te devolvemos la diferencia; si lo cancelas, te devolvemos todo.
+        </p>
       )}
-      {kept.length > 0 && !isPaid(order) && (
+      <IonButton expand="block" className="btn-primary" routerLink={`/cliente/pedido/${order.id}/cambiar`} disabled={busy || closed}>
+        <IonIcon slot="start" icon={swapHorizontalOutline} />
+        Elegir otro producto
+      </IonButton>
+      {kept.length > 0 && (
         <IonButton expand="block" fill="outline" className="btn-lg" disabled={busy || closed} onClick={removeMissing}>
           <IonIcon slot="start" icon={removeCircleOutline} />
           Quitar lo agotado y seguir
@@ -205,6 +209,7 @@ function CancelNotice({ order }: { order: Order }) {
 }
 
 export default function PedidoDetalle() {
+  const { state: syncState, online } = useClientSync();
   const { id } = useParams<{ id: string }>();
   const { orders, load: loadOrder } = useOrders();
   const order = orders.find((o) => o.id === id);
@@ -229,9 +234,10 @@ export default function PedidoDetalle() {
 
   if (!order) {
     return (
-      <IonPage>
-        <AppHeader title="Pedido" backHref="/cliente/pedidos" />
-        <IonContent>
+      <IonPage className="m-screen">
+        <IonContent className="m-screen">
+          <ScreenHeader title="Pedido" status={syncState} back="/cliente/pedidos" overlap="nada" />
+          <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} /></div>
           {loading ? (
             <div className="cl-center" role="status">
               <IonSpinner name="crescent" />
@@ -253,9 +259,10 @@ export default function PedidoDetalle() {
   const at = (s: string) => order.history.find((h) => h.status === s)?.at;
 
   return (
-    <IonPage>
-      <AppHeader title={order.folio ? `Pedido ${order.folio}` : 'Tu pedido'} backHref="/cliente/pedidos" />
-      <IonContent>
+    <IonPage className="m-screen">
+      <IonContent className="m-screen">
+        <ScreenHeader title={order.folio ? `Pedido ${order.folio}` : 'Tu pedido'} status={syncState} back="/cliente/pedidos" overlap="nada" />
+        <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} /></div>
         <IonRefresher slot="fixed" onIonRefresh={(e) => void load().finally(() => e.detail.complete())}>
           <IonRefresherContent />
         </IonRefresher>

@@ -1,21 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Fondo del ícono: el mismo degradado azul del logo (public/icons/icon.svg) -->
+<!-- Fondo del ícono: el azul de la marca (#123F8C), igual que public/icons/icon.svg -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:pathData="M0,0h108v108h-108z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="linear"
-                android:startX="0"
-                android:startY="0"
-                android:endX="0"
-                android:endY="108"
-                android:startColor="#25439A"
-                android:endColor="#172C66" />
-        </aapt:attr>
-    </path>
+    <path android:fillColor="#123F8C" android:pathData="M0,0h108v108h-108z" />
 </vector>

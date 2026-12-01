@@ -19,8 +19,10 @@ import {
   add,
   addCircleOutline,
   archiveOutline,
+  barcodeOutline,
   cartOutline,
   checkmarkDone,
+  cubeOutline,
   chevronForward,
   linkOutline,
   personOutline,
@@ -30,10 +32,9 @@ import {
   trashOutline,
 } from 'ionicons/icons';
 import { useRef, useState } from 'react';
-import { AppHeader } from '../../../components/AppHeader';
+import { HeroHeader } from '../../../components/HeroHeader';
 import { useAppAlert } from '../../../components/AppAlert';
 import { BarcodeSearch } from '../../components/BarcodeSearch';
-import { EmptyState } from '../../../components/EmptyState';
 import { ProductThumb } from '../../../components/ProductThumb';
 import { ScannerView } from '../../scanner/ScannerView';
 import { StockBadge } from '../../components/StockBadge';
@@ -172,113 +173,123 @@ export default function Scanner() {
   const batchPieces = batch.reduce((n, l) => n + l.qty, 0);
   const registerLive = isLive('panel');
 
-  return (
-    <IonPage>
-      <AppHeader title="Escáner">
-        <IonToolbar className="scan-tools">
-          {!thisDevice ? (
-            <button type="button" className="scan-status is-off" onClick={() => router.push('/movil/vincular')}>
-              <span className="scan-status-icon"><IonIcon icon={linkOutline} aria-hidden="true" /></span>
-              <span className="scan-status-text">
-                <strong>Sin vincular</strong>
-                <small>Toca para vincular con la caja</small>
-              </span>
-              <IonIcon icon={chevronForward} className="scan-status-go" aria-hidden="true" />
-            </button>
-          ) : (
-            <div className={`scan-status ${!online || !registerLive ? 'is-wait' : 'is-on'}`}>
-              <span className="scan-status-icon">
-                <IonIcon icon={onScreenCustomer ? personOutline : receiptOutline} aria-hidden="true" />
-              </span>
-              <span className="scan-status-text">
-                <small>
-                  <span className="scan-link-dot" aria-hidden="true" />
-                  {!online ? `Sin conexión con ${store.register}` : registerLive ? `Conectado a ${store.register}` : `${store.register} cerrada`}
-                </small>
-                {mode === 'vender' ? (
-                  <strong>
-                    {onScreen ? (
-                      <>Enviando a {onScreenCustomer ? onScreenCustomer.name : onScreen.name}</>
-                    ) : (
-                      'Enviando a la cuenta en pantalla'
-                    )}
-                  </strong>
-                ) : (
-                  <strong>{mode === 'inventario' ? 'Entradas de inventario' : 'Consulta de precios'}</strong>
-                )}
-              </span>
-              {mode === 'vender' && onScreen && onScreen.count > 0 && <span className="scan-status-count">{onScreen.count} art.</span>}
-            </div>
-          )}
-          <IonSegment value={mode} onIonChange={(e) => setMode(e.detail.value as ScanMode)} className="scan-modes" aria-label="Modo del escáner">
-            <IonSegmentButton value="vender" layout="icon-start">
-              <IonIcon icon={cartOutline} />
-              <IonLabel>Vender</IonLabel>
-            </IonSegmentButton>
-            {/* Según la API, las entradas de inventario son de Dueño e Inventario */}
-            {session?.staffRole !== 'Cajero' && (
-              <IonSegmentButton value="inventario" layout="icon-start">
-                <IonIcon icon={archiveOutline} />
-                <IonLabel>Inventario</IonLabel>
-              </IonSegmentButton>
-            )}
-            <IonSegmentButton value="consultar" layout="icon-start">
-              <IonIcon icon={searchOutline} />
-              <IonLabel>Consultar</IonLabel>
-            </IonSegmentButton>
-          </IonSegment>
-        </IonToolbar>
-      </AppHeader>
+  const cameraHint = mode === 'vender' && onScreen ? `Se agrega a ${accountLabel(onScreen)}` : MODE_HINT[mode];
 
-      <IonContent scrollY={false}>
-        <div className={`scan-layout ${typing ? 'is-typing' : ''}`}>
+  return (
+    <IonPage className="m-screen">
+      <IonContent className="m-screen">
+        <div className={`m-col scan-layout ${typing ? 'is-typing' : ''}`}>
+          <HeroHeader title="Escáner">
+            {!thisDevice ? (
+              <button type="button" className="scan-status is-off" onClick={() => router.push('/movil/vincular')}>
+                <span className="scan-status-icon"><IonIcon icon={linkOutline} aria-hidden="true" /></span>
+                <span className="scan-status-text">
+                  <small>Toca para vincular con la caja</small>
+                  <strong>Sin vincular</strong>
+                </span>
+                <IonIcon icon={chevronForward} className="scan-status-go" aria-hidden="true" />
+              </button>
+            ) : (
+              <div className={`scan-status ${!online || !registerLive ? 'is-wait' : 'is-on'}`}>
+                <span className="scan-status-icon">
+                  <IonIcon icon={onScreenCustomer ? personOutline : receiptOutline} aria-hidden="true" />
+                </span>
+                <span className="scan-status-text">
+                  <small>
+                    <span className="scan-link-dot" aria-hidden="true" />
+                    {!online ? `Sin conexión con ${store.register}` : registerLive ? `Conectado a ${store.register}` : `${store.register} cerrada`}
+                  </small>
+                  {mode === 'vender' ? (
+                    <strong>
+                      {onScreen ? (
+                        <>Enviando a {onScreenCustomer ? onScreenCustomer.name : onScreen.name}</>
+                      ) : (
+                        'Enviando a la cuenta en pantalla'
+                      )}
+                    </strong>
+                  ) : (
+                    <strong>{mode === 'inventario' ? 'Entradas de inventario' : 'Consulta de precios'}</strong>
+                  )}
+                </span>
+                {mode === 'vender' && onScreen && onScreen.count > 0 && <span className="scan-status-count">{onScreen.count} art.</span>}
+              </div>
+            )}
+          </HeroHeader>
+
+          {/* Modos, encimados al encabezado */}
+          <div className="m-segbar">
+            <IonSegment value={mode} onIonChange={(e) => setMode(e.detail.value as ScanMode)} className="scan-modes" aria-label="Modo del escáner">
+              <IonSegmentButton value="vender" layout="icon-start">
+                <IonIcon icon={cartOutline} />
+                <IonLabel>Vender</IonLabel>
+              </IonSegmentButton>
+              {/* Según la API, las entradas de inventario son de Dueño e Inventario */}
+              {session?.staffRole !== 'Cajero' && (
+                <IonSegmentButton value="inventario" layout="icon-start">
+                  <IonIcon icon={archiveOutline} />
+                  <IonLabel>Inventario</IonLabel>
+                </IonSegmentButton>
+              )}
+              <IonSegmentButton value="consultar" layout="icon-start">
+                <IonIcon icon={searchOutline} />
+                <IonLabel>Consultar</IonLabel>
+              </IonSegmentButton>
+            </IonSegment>
+          </div>
+
           <div className="scan-camera">
             <ScannerView
               enabled={visible && !typing}
               paused={!!current || asking}
               onCode={(code) => void handleCode(code)}
               lastScanned={lastScanned}
-              hint={mode === 'vender' && onScreen ? `Se agrega a ${accountLabel(onScreen)}` : MODE_HINT[mode]}
+              hint={cameraHint}
+              footHint={cameraHint}
+            />
+          </div>
+
+          <div className="scan-search" onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}>
+            <BarcodeSearch
+              products={products}
+              onPick={handleProduct}
+              onMissing={newProduct}
+              placeholder="Escribe el código de barras"
+              keyboardToggle
+              blurOnPick
+              sendButton
             />
           </div>
 
           <div className="scan-panel">
-            <div className="scan-search" onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}>
-              <BarcodeSearch
-                products={products}
-                onPick={handleProduct}
-                onMissing={newProduct}
-                placeholder="Escribe el código de barras"
-                keyboardToggle
-                blurOnPick
-              />
-            </div>
-
             {mode === 'vender' && (
               <>
                 <div className="scan-panel-head">
                   <h2>Últimos envíos</h2>
                   {mine.length > 0 && (
                     <button type="button" className="scan-more" onClick={() => router.push('/movil/enviados')}>
-                      Ver todo <IonIcon icon={chevronForward} />
+                      Ver todo <IonIcon icon={chevronForward} aria-hidden="true" />
                     </button>
                   )}
                 </div>
                 {recent.length === 0 ? (
-                  <EmptyState art="cart" title="Nada enviado todavía" text="Escanea o escribe un código y aparecerá en la cuenta de la caja." />
+                  <div className="m-empty">
+                    <span className="m-empty-icon"><IonIcon icon={barcodeOutline} aria-hidden="true" /></span>
+                    <h2>Nada enviado todavía</h2>
+                    <p>Escribe un código y aparecerá aquí lo que mandes a la caja.</p>
+                  </div>
                 ) : (
-                  <ul className="scan-list">
+                  <ul className="m-rows">
                     {recent.map((s) => (
-                      <li key={s.id}>
-                        <ProductThumb product={s.product} size={38} />
-                        <span className="scan-list-name">
-                          <strong>{s.qty} × {s.product.name}</strong>
-                          <span className="scan-list-meta">
+                      <li key={s.id} className="m-row">
+                        <ProductThumb product={s.product} size={52} />
+                        <span className="m-row-text">
+                          <strong className="m-row-name">{s.qty} × {s.product.name}</strong>
+                          <span className="m-row-meta">
                             <SentPill status={s.status} />
                             {sentTo(s) && <span className="scan-list-to">→ {sentTo(s)}</span>}
                           </span>
                         </span>
-                        <span className="money">{money(s.qty * s.product.price)}</span>
+                        <span className="m-row-price">{money(s.qty * s.product.price)}</span>
                       </li>
                     ))}
                   </ul>
@@ -306,17 +317,21 @@ export default function Scanner() {
                     </IonButton>
                   </div>
                 ) : batch.length === 0 ? (
-                  <EmptyState art="box" title="Lote vacío" text="Cada código que escanees suma una pieza a la lista." />
+                  <div className="m-empty">
+                    <span className="m-empty-icon"><IonIcon icon={cubeOutline} aria-hidden="true" /></span>
+                    <h2>Lote vacío</h2>
+                    <p>Cada código que escanees suma una pieza a la lista.</p>
+                  </div>
                 ) : (
-                  <ul className="scan-list">
+                  <ul className="m-rows">
                     {batch.map((l) => (
-                      <li key={l.product.id}>
-                        <ProductThumb product={l.product} size={38} />
-                        <span className="scan-list-name">
-                          <strong>{l.product.name}</strong>
-                          <span className="scan-list-stock">
+                      <li key={l.product.id} className="m-row">
+                        <ProductThumb product={l.product} size={52} />
+                        <span className="m-row-text">
+                          <strong className="m-row-name">{l.product.name}</strong>
+                          <span className="m-row-meta">
                             <StockBadge product={l.product} compact />
-                            <span className="muted">→ {l.product.stock + l.qty} pzas</span>
+                            <span>→ {l.product.stock + l.qty} pzas</span>
                           </span>
                         </span>
                         <span className="scan-batch-qty">

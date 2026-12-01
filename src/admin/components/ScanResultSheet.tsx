@@ -6,10 +6,13 @@ import {
   alertCircleOutline,
   arrowDown,
   arrowUp,
+  barcodeOutline,
+  closeOutline,
   constructOutline,
   createOutline,
   linkOutline,
   paperPlaneOutline,
+  receiptOutline,
   remove,
   sparklesOutline,
 } from 'ionicons/icons';
@@ -35,7 +38,12 @@ interface Props {
 
 const MOVE_ICON: Record<MovementType, string> = { venta: arrowDown, entrada: arrowUp, ajuste: constructOutline, alta: sparklesOutline };
 const MOVE_LABEL: Record<MovementType, string> = { venta: 'Venta', entrada: 'Entrada', ajuste: 'Ajuste', alta: 'Alta' };
-const HEIGHTS: Record<ScanMode, number> = { vender: 0.52, inventario: 0.62, consultar: 0.92 };
+// Vender sube a 0.6 para que el destino y el botón quepan sin desplazar en un celular de 844 px
+const HEIGHTS: Record<ScanMode, number> = { vender: 0.6, inventario: 0.62, consultar: 0.92 };
+
+// Une el número con su unidad o el último número con la palabra anterior («600 ml», «Caja 1») con un espacio
+// no separable, para que no quede una palabra sola al partir la línea
+const keepUnit = (s: string) => s.replace(/(\d)\s+(?=[a-záéíóú.]{1,4}\.?$)/i, '$1 ').replace(/\s+(?=\d+$)/, ' ');
 
 export function ScanResultSheet({ product, mode, initialQty = 1, destination, onClose }: Props) {
   const { sendToRegister, addStock, store, thisDevice, movementsFor, availableFor } = useApp();
@@ -123,18 +131,26 @@ export function ScanResultSheet({ product, mode, initialQty = 1, destination, on
       className="scan-sheet"
     >
       {product && (
-        <IonContent className="ion-padding">
+        <IonContent className="ss-content">
+          <button type="button" className="ss-close" onClick={onClose} aria-label="Cerrar">
+            <IonIcon icon={closeOutline} aria-hidden="true" />
+          </button>
           <div className="ss-head">
-            <ProductThumb product={product} size={72} />
+            <ProductThumb product={product} size={92} />
             <div className="ss-info">
-              <span className="ss-code">{product.barcode}</span>
-              <h2>{product.name}</h2>
-              <div className="ss-meta">
-                <strong className="money">{money(product.price)}</strong>
-                <StockBadge product={product} />
-                {product.sync && <SyncBadge state={product.sync} compact />}
-              </div>
+              {product.barcode && (
+                <span className="ss-code">
+                  <IonIcon icon={barcodeOutline} aria-hidden="true" />
+                  {product.barcode}
+                </span>
+              )}
+              <h2>{keepUnit(product.name)}</h2>
             </div>
+          </div>
+          <div className="ss-meta">
+            <strong>{money(product.price)}</strong>
+            <StockBadge product={product} />
+            {product.sync && <SyncBadge state={product.sync} compact />}
           </div>
 
           {soldOut && (
@@ -181,13 +197,18 @@ export function ScanResultSheet({ product, mode, initialQty = 1, destination, on
 
           {mode !== 'consultar' && !soldOut && !weighed && (
             <section className="ss-qty">
-              <span>{mode === 'vender' ? 'Cantidad' : 'Piezas que entran'}</span>
+              <span className="ss-qty-label">
+                <strong>{mode === 'vender' ? 'Cantidad' : 'Piezas que entran'}</strong>
+                {mode === 'vender' && (
+                  <small>Subtotal <b>{money(lineTotal(qty, product.price, product.saleType))}</b></small>
+                )}
+              </span>
               <div className="ss-stepper">
-                <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Uno menos">
+                <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Uno menos" disabled={qty <= 1}>
                   <IonIcon icon={remove} />
                 </button>
-                <span className="money" aria-live="polite">{qty}</span>
-                <button type="button" onClick={mode === 'vender' ? more : () => setQty((q) => q + 1)} aria-label="Uno más" disabled={soldOut}>
+                <span aria-live="polite">{qty}</span>
+                <button type="button" className="is-plus" onClick={mode === 'vender' ? more : () => setQty((q) => q + 1)} aria-label="Uno más" disabled={soldOut}>
                   <IonIcon icon={add} />
                 </button>
               </div>
@@ -215,28 +236,31 @@ export function ScanResultSheet({ product, mode, initialQty = 1, destination, on
             </div>
           )}
 
+          {mode === 'vender' && thisDevice && !soldOut && (
+            <p className="ss-dest">
+              <span className="ss-dest-icon"><IonIcon icon={receiptOutline} aria-hidden="true" /></span>
+              <span>
+                {destination ? (
+                  <>Se agrega a <strong>{destination}</strong>, la cuenta en pantalla de <strong>{keepUnit(store.register)}</strong>.</>
+                ) : (
+                  <>Se agrega a la cuenta en pantalla de <strong>{keepUnit(store.register)}</strong>.</>
+                )}
+              </span>
+            </p>
+          )}
+
           {mode === 'vender' && (
-            <div className="ss-actions">
+            <div className={`ss-actions ${thisDevice ? 'is-send' : ''}`}>
               {thisDevice ? (
-                <>
-                  <IonButton expand="block" color="secondary" className="btn-xl" onClick={send} disabled={soldOut || !ready}>
-                    <IonIcon slot="start" icon={paperPlaneOutline} />
-                    {soldOut
-                      ? 'Sin stock'
-                      : amount !== null && ready
-                        ? `Enviar a la caja · ${money(lineTotal(amount, product.price, product.saleType))}`
-                        : 'Escribe el peso'}
-                  </IonButton>
-                  {!soldOut && (
-                    <p className="ss-dest">
-                      {destination ? (
-                        <>Se agrega a <strong>{destination}</strong>, la cuenta en pantalla de {store.register}.</>
-                      ) : (
-                        <>Se agrega a la cuenta en pantalla de {store.register}.</>
-                      )}
-                    </p>
+                <button type="button" className="ss-send" onClick={send} disabled={soldOut || !ready} aria-disabled={soldOut || !ready}>
+                  <span className="ss-send-label">
+                    <IonIcon icon={paperPlaneOutline} aria-hidden="true" />
+                    {soldOut ? 'Sin stock' : amount !== null && ready ? 'Enviar a la caja' : 'Escribe el peso'}
+                  </span>
+                  {!soldOut && amount !== null && ready && (
+                    <span className="ss-send-total">{money(lineTotal(amount, product.price, product.saleType))}</span>
                   )}
-                </>
+                </button>
               ) : (
                 <>
                   <p className="ss-note">Este celular no está vinculado con ninguna caja.</p>
