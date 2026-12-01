@@ -7,6 +7,7 @@ import { useSession } from '../session/SessionContext';
 import { CartProvider, useCart } from './lib/cart';
 import { CatalogProvider } from './lib/catalog';
 import { startNotify, stopNotify } from './lib/notify';
+import { startPush, stopPush } from './lib/push';
 import { OrdersProvider, useOrders } from './lib/orders';
 import CambiarPedido from './pages/CambiarPedido';
 import Carrito from './pages/Carrito';
@@ -65,10 +66,12 @@ function NotifyBridge() {
   const router = useIonRouter();
 
   useEffect(() => {
-    void startNotify((orderId) => router.push(`/cliente/pedido/${orderId}`)).catch((e) =>
-      console.warn('[avisos] No se pudieron activar las notificaciones', e),
-    );
-    return onBeforeLogout(() => stopNotify());
+    const open = (orderId: string) => router.push(`/cliente/pedido/${orderId}`);
+    // Primero el canal de Android ("pedidos"): las push llegan a ese mismo canal
+    void startNotify(open)
+      .then(() => startPush(open))
+      .catch((e) => console.warn('[avisos] No se pudieron activar las notificaciones', e));
+    return onBeforeLogout(() => Promise.all([stopPush(), stopNotify()]).then(() => undefined));
   }, []);
 
   return null;

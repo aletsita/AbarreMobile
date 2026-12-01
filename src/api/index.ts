@@ -50,6 +50,9 @@ export const api = {
   login: (email: string, password: string) => call<AuthResponse>('POST', '/auth/entrar', { body: { email, password } }),
   logout: () => call<void>('POST', '/auth/salir'),
   me: () => call<Customer>('GET', '/yo'),
+  // Token de Firebase de este celular (notificaciones push). push = false si el servidor no tiene Firebase.
+  registerPush: (token: string, platform: 'android' | 'ios') =>
+    call<{ push: boolean }>('POST', '/avisos/dispositivos', { body: { token, platform } }),
 
   catalog: () => call<CatalogProduct[]>('GET', '/catalogo'),
   // Solo personal de la tienda (403 para clientes). 409 si está en una cuenta o apartado en un pedido.
