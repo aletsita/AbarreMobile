@@ -12,7 +12,6 @@ import {
 import {
   alertCircleOutline,
   cashOutline,
-  cloudOfflineOutline,
   closeCircleOutline,
   createOutline,
   globeOutline,
@@ -27,7 +26,8 @@ import {
 } from "ionicons/icons";
 import { useEffect, useRef, useState } from "react";
 import { HeroHeader } from "../../../components/HeroHeader";
-import { SyncPill, type SyncPillState } from "../../../components/SyncPill";
+import { OfflineNotice } from "../../../components/Screen";
+import { SyncPill } from "../../../components/SyncPill";
 import { initials, isToday, money, shortDate, time } from "../../../data/models";
 import {
   ACTIVE_STATUSES,
@@ -39,6 +39,7 @@ import {
 } from "../../../data/pickup";
 import { shortfallText } from "../../../domain/stock";
 import { useApp } from "../../context/AppContext";
+import { useStoreSync } from "../../lib/useStoreSync";
 import "./Orders.css";
 
 // Filtro de la lista: una etapa a la vez para no buscar los listos hasta abajo
@@ -76,30 +77,6 @@ const STEPS = [
 ] as const;
 
 const PREVIEW_ITEMS = 3;
-// Después de reconectar, «Sincronizando…» se queda un momento para que se note el cambio
-const SETTLE_MS = 1200;
-// Lo que tarda en irse el aviso de sin conexión
-const NOTICE_LEAVE_MS = 200;
-
-// Aviso ámbar: solo existe sin conexión; al reconectar se desvanece y sale del DOM
-function OfflineNotice({ show }: { show: boolean }) {
-  const [mounted, setMounted] = useState(show);
-  useEffect(() => {
-    if (show) {
-      setMounted(true);
-      return;
-    }
-    const t = window.setTimeout(() => setMounted(false), NOTICE_LEAVE_MS);
-    return () => window.clearTimeout(t);
-  }, [show]);
-  if (!mounted) return null;
-  return (
-    <p className={`mo-off ${show ? "" : "is-leaving"}`} role="status" aria-live="polite">
-      <IonIcon icon={cloudOfflineOutline} aria-hidden="true" />
-      Sin conexión. Tus cambios se guardan y se envían a la web al reconectar.
-    </p>
-  );
-}
 
 // Pide y recoge desde el celular de la tienda: preparar los pedidos y entregarlos escaneando el QR del cliente
 export default function Orders() {
@@ -113,7 +90,6 @@ export default function Orders() {
     serverStatus,
     thisDevice,
     unsyncedOrders,
-    syncingOrders,
     synced,
     orderNotice,
     reconnect,
@@ -126,25 +102,8 @@ export default function Orders() {
   const [query, setQuery] = useState("");
   const connected = online && serverStatus === "conectado" && !!thisDevice;
 
-  // Estado de la sincronización con la web (píldora del encabezado)
-  const live = online && serverStatus === "conectado";
-  const [settling, setSettling] = useState(false);
-  const wasLive = useRef(live);
-  useEffect(() => {
-    if (live && !wasLive.current) setSettling(true);
-    wasLive.current = live;
-  }, [live]);
-  useEffect(() => {
-    if (!settling) return;
-    const t = window.setTimeout(() => setSettling(false), SETTLE_MS);
-    return () => window.clearTimeout(t);
-  }, [settling]);
-  const syncState: SyncPillState =
-    !thisDevice || !online || serverStatus === "sin-respuesta" || serverStatus === "sin-servidor"
-      ? "sin-conexion"
-      : serverStatus === "conectando" || syncingOrders || settling || unsyncedOrders.length > 0
-        ? "sincronizando"
-        : "sincronizado";
+  // Estado de la sincronización con la web (píldora del encabezado), el mismo de Actividad
+  const { state: syncState } = useStoreSync();
   // Primera carga (sin datos guardados todavía) y error con internet pero sin respuesta del servidor
   const loading = !synced && online && serverStatus === "conectando" && orders.length === 0;
   const failed = !!thisDevice && online && serverStatus === "sin-respuesta";
