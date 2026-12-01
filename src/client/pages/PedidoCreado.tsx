@@ -3,7 +3,7 @@ import { useAppAlert } from '../../components/AppAlert';
 import { checkmarkCircle } from 'ionicons/icons';
 import { useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import { AppHeader } from '../../components/AppHeader';
+import { OfflineNotice, ScreenHeader } from '../../components/Screen';
 import { EmptyState } from '../../components/EmptyState';
 import { money } from '../../data/models';
 import { CheckoutSteps } from '../components/CheckoutSteps';
@@ -12,8 +12,10 @@ import { PickupCode } from '../components/PickupCode';
 import { StatusChip } from '../components/ui';
 import { useOrders } from '../lib/orders';
 import { alreadyAsked, declineNotify, notifyPermission, requestNotify } from '../lib/notify';
+import { useClientSync } from '../lib/useClientSync';
 
 export default function PedidoCreado() {
+  const { state: syncState, online } = useClientSync();
   const { id } = useParams<{ id: string }>();
   const { orders } = useOrders();
   const order = orders.find((o) => o.id === id);
@@ -54,9 +56,10 @@ export default function PedidoCreado() {
   const paying = !!order?.payment && order.payment.status !== 'pagado';
 
   return (
-    <IonPage>
-      <AppHeader title={paying ? 'Pagar pedido' : 'Pedido enviado'} />
-      <IonContent>
+    <IonPage className="m-screen">
+      <IonContent className="m-screen">
+        <ScreenHeader title={paying ? 'Pagar pedido' : 'Pedido enviado'} status={syncState} overlap="nada" />
+        <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} /></div>
         <div className="page-pad is-narrow">
           {order && paying ? (
             <div className="stack">

@@ -1,14 +1,15 @@
 import { IonButton, IonContent, IonIcon, IonLabel, IonPage, IonSegment, IonSegmentButton, IonSpinner } from '@ionic/react';
 import { useAppAlert } from '../../components/AppAlert';
-import { callOutline, contrastOutline, logOutOutline, mailOutline, moonOutline, notificationsOffOutline, notificationsOutline, sunnyOutline } from 'ionicons/icons';
+import { callOutline, chevronForward, contrastOutline, logOutOutline, mailOutline, moonOutline, notificationsOffOutline, notificationsOutline, sunnyOutline } from 'ionicons/icons';
 import { useEffect, useState } from 'react';
 import { errorMessage } from '../../api/errors';
 import type { Customer } from '../../api/types';
-import { AppHeader } from '../../components/AppHeader';
+import { HeaderCapsule, OfflineNotice, ScreenHeader } from '../../components/Screen';
 import { initials } from '../../data/models';
 import { THEME_LABEL, useThemeMode, type ThemeMode } from '../../lib/theme';
 import { useSession } from '../../session/SessionContext';
 import { notifyPermission, requestNotify, type NotifyPermission } from '../lib/notify';
+import { useClientSync } from '../lib/useClientSync';
 
 const PERMISSION_TEXT: Record<NotifyPermission, string> = {
   granted: 'Te avisamos cuando cambie el estado de tus pedidos, aunque la app esté en segundo plano.',
@@ -24,6 +25,7 @@ export default function Perfil() {
   const [me, setMe] = useState<Customer | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [permission, setPermission] = useState<NotifyPermission | null>(null);
+  const { state: syncState, online } = useClientSync();
 
   useEffect(() => {
     profile().then(setMe, (e) => setError(errorMessage(e, 'No pudimos cargar tus datos.')));
@@ -42,55 +44,50 @@ export default function Perfil() {
   const name = me?.name ?? session?.name ?? '';
 
   return (
-    <IonPage>
-      <AppHeader title="Perfil" />
-      <IonContent>
-        <div className="page-pad is-narrow">
-          <section className="cl-me">
-            <span className="cl-me-avatar">{initials(name || '?')}</span>
-            <div className="cl-me-info">
-              <strong>{name || 'Tu perfil'}</strong>
-              <span>Cliente</span>
-            </div>
-          </section>
+    <IonPage className="m-screen">
+      <IonContent className="m-screen">
+        <ScreenHeader title="Perfil" status={syncState} />
+        <div className="m-col cs-page">
+          <HeaderCapsule avatar={initials(name || '?')} text={name || 'Tu perfil'} data="Cliente" />
+          <OfflineNotice show={!online} text="Sin conexión. Tus datos pueden no estar al día; se actualizan al reconectar." />
 
-          <h2 className="section-title">Tus datos</h2>
-          <ul className="card cl-rows">
+          <h2 className="cs-section">Tus datos</h2>
+          <ul className="cs-card cs-rows">
             {me ? (
               <>
                 <li>
-                  <span className="cl-row-icon"><IonIcon icon={mailOutline} aria-hidden="true" /></span>
-                  <span className="cl-row-text">
+                  <span className="cs-round-icon"><IonIcon icon={mailOutline} aria-hidden="true" /></span>
+                  <span className="cs-row-text">
                     <small>Correo</small>
                     <strong>{me.email}</strong>
                   </span>
                 </li>
                 <li>
-                  <span className="cl-row-icon"><IonIcon icon={callOutline} aria-hidden="true" /></span>
-                  <span className="cl-row-text">
+                  <span className="cs-round-icon"><IonIcon icon={callOutline} aria-hidden="true" /></span>
+                  <span className="cs-row-text">
                     <small>Teléfono</small>
                     <strong>{me.phone.replace(/(\d{2})(\d{4})(\d{4})/, '$1 $2 $3')}</strong>
                   </span>
                 </li>
               </>
             ) : error ? (
-              <li className="cl-stale">{error}</li>
+              <li className="cs-stale">{error}</li>
             ) : (
-              <li className="cl-rows-loading"><IonSpinner name="dots" /></li>
+              <li className="cs-rows-loading"><IonSpinner name="dots" /></li>
             )}
           </ul>
 
-          <h2 className="section-title">Avisos de pedidos</h2>
+          <h2 className="cs-section">Avisos de pedidos</h2>
           {permission && (
-            <div className={`card cl-notif is-${permission}`}>
-              <span className="cl-row-icon">
+            <div className={`cs-card cs-notif is-${permission}`}>
+              <span className="cs-round-icon">
                 <IonIcon icon={permission === 'granted' ? notificationsOutline : notificationsOffOutline} aria-hidden="true" />
               </span>
               <div>
                 <strong>{permission === 'granted' ? 'Avisos activados' : permission === 'prompt' ? 'Avisos apagados' : 'Avisos no disponibles'}</strong>
                 <p>{PERMISSION_TEXT[permission]}</p>
                 {permission === 'prompt' && (
-                  <IonButton size="small" onClick={() => void requestNotify().then(setPermission)}>
+                  <IonButton className="btn-primary cs-notif-btn" onClick={() => void requestNotify().then(setPermission)}>
                     Activar avisos
                   </IonButton>
                 )}
@@ -98,8 +95,8 @@ export default function Perfil() {
             </div>
           )}
 
-          <h2 className="section-title">Apariencia</h2>
-          <div className="card cl-theme-card">
+          <h2 className="cs-section">Apariencia</h2>
+          <div className="cs-card cs-theme">
             <IonSegment className="cl-segment" value={theme} onIonChange={(e) => setTheme(e.detail.value as ThemeMode)} aria-label="Tema">
               {([['sistema', contrastOutline], ['claro', sunnyOutline], ['oscuro', moonOutline]] as const).map(([m, icon]) => (
                 <IonSegmentButton key={m} value={m} layout="icon-start">
@@ -110,10 +107,17 @@ export default function Perfil() {
             </IonSegment>
           </div>
 
-          <IonButton expand="block" fill="outline" color="danger" className="btn-lg cl-logout" onClick={confirmLogout}>
-            <IonIcon slot="start" icon={logOutOutline} />
-            Cerrar sesión
-          </IonButton>
+          <ul className="cs-card cs-rows">
+            <li>
+              <button type="button" className="cs-row-btn is-danger" onClick={confirmLogout}>
+                <span className="cs-round-icon"><IonIcon icon={logOutOutline} aria-hidden="true" /></span>
+                <span className="cs-row-text">
+                  <strong>Cerrar sesión</strong>
+                </span>
+                <IonIcon icon={chevronForward} className="cs-chevron" aria-hidden="true" />
+              </button>
+            </li>
+          </ul>
         </div>
       </IonContent>
     </IonPage>
