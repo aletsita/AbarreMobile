@@ -39,6 +39,7 @@ import {
 } from "../../../data/pickup";
 import { shortfallText } from "../../../domain/stock";
 import { useApp } from "../../context/AppContext";
+import { useSession } from "../../../session/SessionContext";
 import { useStoreSync } from "../../lib/useStoreSync";
 import "./Orders.css";
 
@@ -94,6 +95,9 @@ export default function Orders() {
     orderNotice,
     reconnect,
   } = useApp();
+  // Un pedido pagado en línea solo lo cancela el dueño, o alguien más con su autorización
+  const { session } = useSession();
+  const isOwner = session?.staffRole === "Dueño";
   const [sheet] = useIonActionSheet();
   const [alert] = useIonAlert();
   const router = useIonRouter();
@@ -282,33 +286,55 @@ export default function Orders() {
       ],
     });
 
-  const askCancel = (o: PickupOrder) =>
+  // Pagado en línea: hay que reembolsar el dinero en Stripe. Si no es el dueño, el dueño escribe aquí su correo y
+  // contraseña. Si la autorización no pasa se vuelve a abrir con el motivo ya escrito.
+  const askCancel = (o: PickupOrder, prev?: { note: string; email: string; problem: string }) => {
+    const paid = isPaidOnline(o);
+    const askOwner = paid && !isOwner;
     void alert({
       header: `¿Cancelar ${o.folio}?`,
-      message:
-        "Escribe el motivo; el cliente lo verá en su app. Sus piezas dejan de estar apartadas.",
+      subHeader: prev?.problem,
+      message: askOwner
+        ? "Este pedido ya está pagado: al cancelarlo hay que reembolsar el dinero. Escribe el motivo (el cliente lo verá) y pide al dueño que autorice con su correo y contraseña."
+        : paid
+          ? "Este pedido ya está pagado: al cancelarlo hay que reembolsar el dinero en Stripe. Escribe el motivo; el cliente lo verá en su app."
+          : "Escribe el motivo; el cliente lo verá en su app. Sus piezas dejan de estar apartadas.",
       inputs: [
         {
           name: "note",
           type: "textarea",
           placeholder: "Ej. Hoy no abrimos por la tarde.",
+          value: prev?.note,
           attributes: { maxlength: 200 },
         },
+        ...(askOwner
+          ? [
+              { name: "email", type: "email" as const, placeholder: "Correo del dueño", value: prev?.email, attributes: { autocomplete: "off" } },
+              { name: "password", type: "password" as const, placeholder: "Contraseña del dueño", attributes: { autocomplete: "off" } },
+            ]
+          : []),
       ],
       buttons: [
         { text: "Volver", role: "cancel" },
         {
-          text: "Cancelar pedido",
+          text: askOwner ? "Autorizar y cancelar" : "Cancelar pedido",
           role: "destructive",
-          handler: ({ note }: { note?: string }) => {
+          handler: ({ note, email, password }: { note?: string; email?: string; password?: string }) => {
             if (!note?.trim()) return false;
-            void cancelOrder(o.id, note).then((r) =>
-              r.ok ? done(`${o.folio} cancelado. Le avisamos a ${o.customer.name}.`) : fail(r.message),
-            );
+            if (askOwner && (!email?.trim() || !password)) return false;
+            const owner = askOwner ? { email: email!.trim().toLowerCase(), password: password! } : undefined;
+            void cancelOrder(o.id, note, owner).then((r) => {
+              if (r.ok)
+                return done(paid ? `${o.folio} cancelado. Recuerda reembolsar el pago en Stripe.` : `${o.folio} cancelado. Le avisamos a ${o.customer.name}.`);
+              if (r.code === "autorizacion-invalida" || r.code === "requiere-dueño")
+                return askCancel(o, { note, email: email ?? "", problem: r.message });
+              fail(r.message);
+            });
           },
         },
       ],
     });
+  };
 
   const steps = (o: PickupOrder) => {
     const current = STEPS.findIndex(([s]) => s === o.status);

@@ -23,6 +23,8 @@ interface SessionState {
   // Datos de la cuenta con sesión abierta (nombre, correo, teléfono)
   profile: () => Promise<Customer>;
   login: (email: string, password: string) => Promise<void>;
+  // Primera contraseña del personal dado de alta por el dueño; abre la sesión
+  createPassword: (email: string, password: string, phone?: string) => Promise<void>;
   logout: (reason?: LogoutReason) => Promise<void>;
   // Tareas que deben correr antes de borrar el token (por ejemplo, quitar las notificaciones)
   onBeforeLogout: (fn: (reason: LogoutReason) => Promise<void> | void) => () => void;
@@ -98,6 +100,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     clearNotice: () => setNotice(null),
     register: async (input) => begin((await api.register(input)).token),
     login: async (email, password) => begin((await api.login(email, password)).token),
+    createPassword: async (email, password, phone) => begin((await api.createPassword(email, password, phone)).token),
     logout,
     profile: () => api.me(),
     onBeforeLogout: (fn) => {

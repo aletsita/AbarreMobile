@@ -43,7 +43,7 @@ import { useApp, type ProductView, type SentView } from '../../context/AppContex
 import { money } from '../../../data/models';
 import { ScanResultSheet, type ScanMode } from '../../components/ScanResultSheet';
 import './Scanner.css';
-import { useSession } from '../../../session/SessionContext';
+import { usePermissions } from '../../lib/permissions';
 
 interface BatchLine {
   product: ProductView;
@@ -91,8 +91,9 @@ export default function Scanner() {
   const router = useIonRouter();
   const [toast] = useIonToast();
   const showAlert = useAppAlert();
-  const [mode, setMode] = useState<ScanMode>('vender');
-  const { session } = useSession();
+  // Cajero: vender y consultar. Inventario: entradas y consultar. Dueño: los tres.
+  const can = usePermissions();
+  const [mode, setMode] = useState<ScanMode>(can.sell ? 'vender' : can.inventory ? 'inventario' : 'consultar');
   const [batchMode, setBatchMode] = useState(false);
   const [batch, setBatch] = useState<BatchLine[]>([]);
   const [current, setCurrent] = useState<ProductView>();
@@ -134,14 +135,17 @@ export default function Scanner() {
     if (p) return handleProduct(p);
     askingRef.current = true;
     setAsking(true);
-    const create = await showAlert({
-      tone: 'warning',
-      title: 'Código no registrado',
-      code,
-      message: 'Este producto aún no está en tu inventario.',
-      primary: 'Dar de alta',
-      secondary: 'Cancelar',
-    });
+    // Solo Dueño e Inventario dan de alta productos
+    const create = await showAlert(
+      can.inventory
+        ? { tone: 'warning', title: 'Código no registrado', code, message: 'Este producto aún no está en tu inventario.', primary: 'Dar de alta', secondary: 'Cancelar' }
+        : { tone: 'warning', title: 'Código no registrado', code, message: 'Este producto aún no está en el inventario. Pide al dueño o al encargado de inventario que lo dé de alta.', primary: 'Entendido' },
+    );
+    if (!can.inventory) {
+      askingRef.current = false;
+      setAsking(false);
+      return;
+    }
     // Al dar de alta la cámara se apaga antes de quitar la pausa: así no vuelve a leer el mismo código
     // mientras la pantalla se va (antes se reanudaba y reabría la alerta y la cámara encima del formulario)
     if (create) {
@@ -180,7 +184,7 @@ export default function Scanner() {
       <IonContent className="m-screen">
         <div className={`m-col scan-layout ${typing ? 'is-typing' : ''}`}>
           <HeroHeader title="Escáner">
-            {!thisDevice ? (
+            {!thisDevice && can.sell ? (
               <button type="button" className="scan-status is-off" onClick={() => router.push('/movil/vincular')}>
                 <span className="scan-status-icon"><IonIcon icon={linkOutline} aria-hidden="true" /></span>
                 <span className="scan-status-text">
@@ -190,14 +194,16 @@ export default function Scanner() {
                 <IonIcon icon={chevronForward} className="scan-status-go" aria-hidden="true" />
               </button>
             ) : (
-              <div className={`scan-status ${!online || !registerLive ? 'is-wait' : 'is-on'}`}>
+              <div className={`scan-status ${!online || (can.sell && !registerLive) ? 'is-wait' : 'is-on'}`}>
                 <span className="scan-status-icon">
                   <IonIcon icon={onScreenCustomer ? personOutline : receiptOutline} aria-hidden="true" />
                 </span>
                 <span className="scan-status-text">
                   <small>
                     <span className="scan-link-dot" aria-hidden="true" />
-                    {!online ? `Sin conexión con ${store.register}` : registerLive ? `Conectado a ${store.register}` : `${store.register} cerrada`}
+                    {!can.sell
+                      ? online ? 'En línea' : 'Sin conexión'
+                      : !online ? `Sin conexión con ${store.register}` : registerLive ? `Conectado a ${store.register}` : `${store.register} cerrada`}
                   </small>
                   {mode === 'vender' ? (
                     <strong>
@@ -219,12 +225,14 @@ export default function Scanner() {
           {/* Modos, encimados al encabezado */}
           <div className="m-segbar">
             <IonSegment value={mode} onIonChange={(e) => setMode(e.detail.value as ScanMode)} className="scan-modes" aria-label="Modo del escáner">
-              <IonSegmentButton value="vender" layout="icon-start">
-                <IonIcon icon={cartOutline} />
-                <IonLabel>Vender</IonLabel>
-              </IonSegmentButton>
+              {can.sell && (
+                <IonSegmentButton value="vender" layout="icon-start">
+                  <IonIcon icon={cartOutline} />
+                  <IonLabel>Vender</IonLabel>
+                </IonSegmentButton>
+              )}
               {/* Según la API, las entradas de inventario son de Dueño e Inventario */}
-              {session?.staffRole !== 'Cajero' && (
+              {can.inventory && (
                 <IonSegmentButton value="inventario" layout="icon-start">
                   <IonIcon icon={archiveOutline} />
                   <IonLabel>Inventario</IonLabel>
@@ -252,7 +260,7 @@ export default function Scanner() {
             <BarcodeSearch
               products={products}
               onPick={handleProduct}
-              onMissing={newProduct}
+              onMissing={can.inventory ? newProduct : undefined}
               placeholder="Escribe el código de barras"
               keyboardToggle
               blurOnPick
