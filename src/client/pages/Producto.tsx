@@ -1,6 +1,6 @@
 import { IonButton, IonContent, IonFooter, IonIcon, IonPage, IonSpinner, useIonRouter, useIonToast } from '@ionic/react';
-import { alertCircleOutline, cartOutline, searchOutline, storefrontOutline } from 'ionicons/icons';
-import { useEffect, useState } from 'react';
+import { alertCircleOutline, cartOutline, chevronDown, searchOutline, storefrontOutline } from 'ionicons/icons';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { OfflineNotice, ScreenEmpty, ScreenHeader } from '../../components/Screen';
 import { money } from '../../data/models';
@@ -22,6 +22,37 @@ function ProductPhoto({ product }: { product: { name: string; category: string; 
         <IonIcon icon={categoryIcon(product.category)} className="cs-photo-ph" role="img" aria-label={product.name} />
       )}
     </div>
+  );
+}
+
+// Descripción en 3 líneas; «Ver más» la abre completa. El botón solo sale si de verdad no cabe.
+function ProductDescription({ text }: { text: string }) {
+  const body = useRef<HTMLParagraphElement>(null);
+  const [open, setOpen] = useState(false);
+  const [long, setLong] = useState(false);
+  useLayoutEffect(() => {
+    setOpen(false);
+    const el = body.current;
+    if (!el) return;
+    const check = () => setLong(el.scrollHeight > el.clientHeight + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [text]);
+  return (
+    <section className="cs-card cs-desc">
+      <h3>Descripción</h3>
+      <p ref={body} id="cs-desc-text" className={open ? '' : 'is-clamped'}>
+        {text}
+      </p>
+      {(long || open) && (
+        <button type="button" className={`cs-desc-more ${open ? 'is-open' : ''}`} aria-expanded={open} aria-controls="cs-desc-text" onClick={() => setOpen((o) => !o)}>
+          {open ? 'Ver menos' : 'Ver más'}
+          <IonIcon icon={chevronDown} aria-hidden="true" />
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -99,12 +130,7 @@ export default function Producto() {
           {p.stock > 0 && left < 1 && <p className="cs-hint is-flush">Ya tienes en tu carrito todas las piezas que puedes pedir.</p>}
         </div>
 
-        {p.description && (
-          <section className="cs-card cs-desc">
-            <h3>Descripción</h3>
-            <p>{p.description}</p>
-          </section>
-        )}
+        {p.description && <ProductDescription text={p.description} />}
         <p className="cs-pickup">
           <span className="cs-pickup-icon">
             <IonIcon icon={storefrontOutline} aria-hidden="true" />

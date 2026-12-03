@@ -22,6 +22,7 @@ import {
   cubeOutline,
   gridOutline,
   paperPlaneOutline,
+  phonePortraitOutline,
   pricetagOutline,
   pricetagsOutline,
   remove,
@@ -34,7 +35,7 @@ import { autofillProduct } from '../../../application/lookupProduct';
 import { AppHeader } from '../../../components/AppHeader';
 import { Notice } from '../../../components/Notice';
 import { useAppAlert } from '../../../components/AppAlert';
-import { FormCard, MoneyField, TextField } from '../../../components/Form';
+import { AreaField, FormCard, MoneyField, TextField } from '../../../components/Form';
 import { generateInternalEan13 } from '../../../domain/ean13';
 import { PhotoPicker } from '../../components/PhotoPicker';
 import { useApp } from '../../context/AppContext';
@@ -57,6 +58,7 @@ export default function NewProduct() {
   const [fromScan, setFromScan] = useState(codeInUrl);
   const [barcode, setBarcode] = useState(fromScan);
   const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
   const [category, setCategory] = useState('Abarrotes');
   const [cost, setCost] = useState('');
   const [price, setPrice] = useState('');
@@ -85,6 +87,7 @@ export default function NewProduct() {
     setFromScan(code);
     setBarcode(code);
     setName('');
+    setDescription('');
     setCategory('Abarrotes');
     setCost('');
     setPrice('');
@@ -120,13 +123,15 @@ export default function NewProduct() {
     if (r.status === 'listo') {
       // Lo que la persona ya escribió no se pisa; lo sugerido siempre se puede editar
       setName((n) => n.trim() ? n : r.draft.name);
+      const text = r.draft.description;
+      if (text) setDescription((d) => d.trim() ? d : text);
       if (r.draft.image) {
         const image = r.draft.image;
         readPhoto(new File([image], 'foto', { type: image.type }))
           .then((p) => setPhoto((current) => current ?? p))
           .catch(() => undefined);
       }
-      setNotice({ tone: 'ok', text: `Llenamos los datos con ${r.draft.source}. Revisa el nombre y captura el precio y la existencia.` });
+      setNotice({ tone: 'ok', text: `Llenamos los datos con ${r.draft.source}. Revisa el nombre y la descripción, y captura el precio y la existencia.` });
     } else if (r.status === 'no-encontrado') {
       setNotice({ tone: 'info', text: 'Este código no está en la base pública de productos. Llena los datos a mano.' });
     } else if (r.status === 'sin-conexion') {
@@ -194,6 +199,7 @@ export default function NewProduct() {
       ...(weighed ? { saleType: 'peso' as const } : {}),
       barcode: barcode.trim(),
       photo,
+      description: description.trim() || undefined,
     };
     let r: ReturnType<typeof saveProduct>;
     try {
@@ -344,6 +350,17 @@ export default function NewProduct() {
                 </button>
               </div>
             )}
+          </FormCard>
+
+          <FormCard title="App de clientes" icon={phonePortraitOutline} text="Lo que ven en Pide y recoge">
+            <AreaField
+              label="Descripción"
+              optional
+              placeholder="Ej. Paquete de 12 huevos blancos."
+              maxLength={300}
+              value={description}
+              onChange={setDescription}
+            />
           </FormCard>
         </div>
       </IonContent>
