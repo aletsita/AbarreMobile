@@ -46,7 +46,8 @@ Token JWT (HS256, 30 días) en `Authorization: Bearer <token>`. La clave se gene
 | Método y ruta | Cuerpo | Respuesta |
 |---|---|---|
 | `POST /auth/registro` | `{ name, email, phone, password }` | `201 { token, user }` · `422 { fields }` · `409` correo ya registrado |
-| `POST /auth/entrar` | `{ email, password }` | `200 { token, user }` · `401` |
+| `POST /auth/entrar` | `{ email, password }` | `200 { token, user }` · `401` · `409 { code: 'sin-contrasena', email, name }` personal sin contraseña → pantalla `/crear-contrasena` |
+| `POST /auth/crear-contrasena` | `{ email, password, phone? }` | `200 { token, user }` · `422 { fields }` · `404` no es personal · `409 contrasena-existente` |
 | `POST /auth/salir` | — | `204` (el token queda revocado) |
 | `GET /yo` | — | `{ id, name, email, phone }` |
 

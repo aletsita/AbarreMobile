@@ -21,6 +21,7 @@ import { ProductThumb } from '../../components/ProductThumb';
 import { StockBadge } from './StockBadge';
 import { SyncBadge } from './SyncBadge';
 import { useApp, type ProductView } from '../context/AppContext';
+import { usePermissions } from '../lib/permissions';
 import { money, shortDate, type MovementType } from '../../data/models';
 import { availableLabel, clampToAvailable, piecesLabel } from '../../domain/stock';
 import './ScanResultSheet.css';
@@ -47,6 +48,7 @@ const keepUnit = (s: string) => s.replace(/(\d)\s+(?=[a-záéíóú.]{1,4}\.?$)/
 
 export function ScanResultSheet({ product, mode, initialQty = 1, destination, onClose }: Props) {
   const { sendToRegister, addStock, store, thisDevice, movementsFor, availableFor } = useApp();
+  const can = usePermissions();
   const router = useIonRouter();
   const [toast] = useIonToast();
   const [qty, setQty] = useState(initialQty);
@@ -290,9 +292,10 @@ export function ScanResultSheet({ product, mode, initialQty = 1, destination, on
             <>
               <dl className="ss-facts">
                 <div><dt>Precio de venta</dt><dd className="money">{money(product.price)}</dd></div>
-                <div><dt>Precio de compra</dt><dd className="money">{money(product.cost)}</dd></div>
+                {/* Costo y ganancia: solo Dueño e Inventario (al cajero la API le manda el costo en 0) */}
+                {can.inventory && <div><dt>Precio de compra</dt><dd className="money">{money(product.cost)}</dd></div>}
                 <div><dt>Existencia</dt><dd className="money">{product.stock} pzas</dd></div>
-                <div><dt>Ganancia por pieza</dt><dd className="money ss-margin">{money(product.price - product.cost)}</dd></div>
+                {can.inventory && <div><dt>Ganancia por pieza</dt><dd className="money ss-margin">{money(product.price - product.cost)}</dd></div>}
               </dl>
               <h3 className="section-title">Movimientos</h3>
               {moves.length === 0 ? (
@@ -311,10 +314,13 @@ export function ScanResultSheet({ product, mode, initialQty = 1, destination, on
                   ))}
                 </ul>
               )}
-              <IonButton expand="block" fill="outline" className="btn-lg" onClick={() => go(`/movil/producto/${product.id}`)}>
-                <IonIcon slot="start" icon={createOutline} />
-                Editar datos
-              </IonButton>
+              {/* Solo Dueño e Inventario editan productos */}
+              {can.inventory && (
+                <IonButton expand="block" fill="outline" className="btn-lg" onClick={() => go(`/movil/producto/${product.id}`)}>
+                  <IonIcon slot="start" icon={createOutline} />
+                  Editar datos
+                </IonButton>
+              )}
             </>
           )}
         </IonContent>

@@ -47,7 +47,10 @@ export const staffApi = <T>(method: Method, path: string, body?: unknown) => cal
 export const api = {
   register: (input: { name: string; email: string; phone: string; password: string }) =>
     call<AuthResponse>('POST', '/auth/registro', { body: input }),
+  // 409 sin-contrasena: personal que el dueño dio de alta y aún no crea su contraseña (ver createPassword)
   login: (email: string, password: string) => call<AuthResponse>('POST', '/auth/entrar', { body: { email, password } }),
+  createPassword: (email: string, password: string, phone?: string) =>
+    call<AuthResponse>('POST', '/auth/crear-contrasena', { body: { email, password, phone: phone || undefined } }),
   logout: () => call<void>('POST', '/auth/salir'),
   me: () => call<Customer>('GET', '/yo'),
   // Token de Firebase de este celular (notificaciones push). push = false si el servidor no tiene Firebase.

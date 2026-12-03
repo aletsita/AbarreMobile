@@ -8,6 +8,7 @@ import { OfflineNotice, PrimaryButton, ScreenEmpty } from '../../../components/S
 import { SyncPill } from '../../../components/SyncPill';
 import { SyncBadge } from '../../components/SyncBadge';
 import { useApp, type ActivityItem, type PendingItem } from '../../context/AppContext';
+import { usePermissions } from '../../lib/permissions';
 import { useStoreSync } from '../../lib/useStoreSync';
 import { initials, money, shortDate, time } from '../../../data/models';
 import { SentPill, useAccountLabels } from '../Scanner/Scanner';
@@ -79,7 +80,8 @@ export default function Sent() {
   const { state: syncState, online } = useStoreSync();
   const [toast] = useIonToast();
   const { sentTo } = useAccountLabels();
-  const [section, setSection] = useState<Section>('envios');
+  const can = usePermissions();
+  const [section, setSection] = useState<Section>(can.sell ? 'envios' : can.inventory ? 'productos' : 'pedidos');
   const mine = thisDevice ? sent.filter((s) => s.deviceId === thisDevice.id) : [];
   const inRegister = mine.filter((s) => s.status === 'en-caja');
   const total = inRegister.reduce((n, s) => n + s.qty * s.product.price, 0);
@@ -94,11 +96,12 @@ export default function Sent() {
     toast({ message: `${name} se quitó de la cuenta`, duration: 1600, color: 'dark', position: 'top', cssClass: 'toast-app' });
   };
 
-  const tabs: [Section, string, number][] = [
-    ['envios', 'A la caja', mine.length],
-    ['productos', 'Productos', productActivity.length],
-    ['pedidos', 'Pedidos', orderActivity.length],
-  ];
+  // Cada rol ve solo lo suyo: Cajero no ve Productos, Inventario no ve A la caja ni Pedidos
+  const tabs = ([
+    ['envios', 'A la caja', mine.length, can.sell],
+    ['productos', 'Productos', productActivity.length, can.inventory],
+    ['pedidos', 'Pedidos', orderActivity.length, can.orders],
+  ] as [Section, string, number, boolean][]).filter(([, , , ok]) => ok);
 
   return (
     <IonPage className="m-screen">

@@ -20,6 +20,7 @@ import { isWeighed, qtyLabel, qtyText, roundQty } from '../../domain/weight';
 import { availableStock, type Shortfall } from '../../domain/stock';
 import { getServer } from '../../lib/server';
 import { deviceModel } from '../lib/device';
+import { usePermissions } from '../lib/permissions';
 import { loadQueue, nativeQueue, saveQueue } from '../lib/queue';
 import {
   openHub,
@@ -313,7 +314,9 @@ interface AppState {
   // Pide y recoge desde el celular
   advanceOrder: (id: string) => Promise<Outcome<null>>;
   reportShortage: (id: string, missing: string[]) => Promise<Outcome<null>>;
-  cancelOrder: (id: string, note: string) => Promise<Outcome<null>>;
+  // owner: correo y contraseña del dueño. La API los pide si quien cancela no es Dueño y el pedido ya está pagado
+  // en línea (hay que reembolsar): 403 requiere-dueño | autorizacion-invalida.
+  cancelOrder: (id: string, note: string, owner?: { email: string; password: string }) => Promise<Outcome<null>>;
   // El servidor busca el pedido listo con ese código (escrito o QR). No muestra el código: solo lo compara.
   verifyPickupCode: (raw: string) => Promise<Outcome<PickupOrder>>;
   // method en_linea: pedido pagado en la app, no se cobra (el servidor valida el código)
@@ -359,6 +362,8 @@ export function AppProvider({ children, tiendaId = null }: { children: ReactNode
     const d = loadData();
     return tiendaId && d.tiendaId !== tiendaId ? emptyData(tiendaId) : d;
   });
+  // Lo que el rol no puede usar no se pide (la API respondería 403): Inventario no ve envíos, cuentas ni pedidos
+  const { sell: canSell, orders: canOrders } = usePermissions();
   const dataRef = useRef(data);
   dataRef.current = data;
 
@@ -469,7 +474,7 @@ export function AppProvider({ children, tiendaId = null }: { children: ReactNode
   const loadRegisters = useCallback(async () => {
     try {
       const [cuentas, dispositivos] = await Promise.all([
-        staffApi<CuentasCajaDto[]>('GET', '/envios/cuentas'),
+        canSell ? staffApi<CuentasCajaDto[]>('GET', '/envios/cuentas') : Promise.resolve([]),
         staffApi<DispositivoDto[]>('GET', '/dispositivos'),
       ]);
       setRegisters(cuentas);
@@ -487,16 +492,16 @@ export function AppProvider({ children, tiendaId = null }: { children: ReactNode
     } catch {
       /* sin conexión */
     }
-  }, []);
+  }, [canSell]);
 
   const flushRef = useRef<() => Promise<void>>(async () => undefined);
 
   const loadAll = useCallback(async () => {
     await flushRef.current();
     await pull(true);
-    await Promise.all([loadSent(), loadOrders(), loadRegisters()]);
+    await Promise.all([canSell && loadSent(), canOrders && loadOrders(), loadRegisters()]);
     setSynced(true);
-  }, [pull, loadSent, loadOrders, loadRegisters]);
+  }, [pull, loadSent, loadOrders, loadRegisters, canSell, canOrders]);
 
   // ---------- Subir la cola ----------
 
@@ -821,10 +826,11 @@ export function AppProvider({ children, tiendaId = null }: { children: ReactNode
   );
 
   const cancelOrder = useCallback(
-    async (id: string, note: string): Promise<Outcome<null>> => {
+    async (id: string, note: string, owner?: { email: string; password: string }): Promise<Outcome<null>> => {
       const o = dataRef.current.orders.find((x) => x.id === id);
       if (!o) return { ok: false, message: 'No encontramos ese pedido.' };
-      const r = await orderCall(id, 'cancelar', { reason: 'otro', missing: [], note: note.trim() }, 'No se pudo cancelar el pedido.');
+      const body = { reason: 'otro', missing: [], note: note.trim(), ownerEmail: owner?.email, ownerPassword: owner?.password };
+      const r = await orderCall(id, 'cancelar', body, 'No se pudo cancelar el pedido.');
       if (r.ok) log({ kind: 'pedido', title: `${o.folio} · ${o.customer.name}`, detail: `Lo cancelaste: ${note.trim()}` });
       return r;
     },

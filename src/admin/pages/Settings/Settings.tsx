@@ -1,5 +1,6 @@
 import { IonButton, IonContent, IonIcon, IonLabel, IonPage, IonSegment, IonSegmentButton, useIonRouter } from '@ionic/react';
 import { useAppAlert } from '../../../components/AppAlert';
+import { usePermissions } from '../../lib/permissions';
 import {
   checkmarkCircleOutline,
   contrastOutline,
@@ -33,12 +34,16 @@ export default function Settings() {
   const showAlert = useAppAlert();
   const [theme, setTheme] = useThemeMode();
   const { session, logout } = useSession();
+  // Inventario no manda nada a la caja: no necesita vincular el celular
+  const { sell } = usePermissions();
 
   const confirmLogout = () =>
     void showAlert({
       tone: 'warning',
       title: '¿Cerrar sesión?',
-      message: 'El celular sigue vinculado con la caja. Para volver a usarlo, inicia sesión otra vez.',
+      message: thisDevice
+        ? 'El celular sigue vinculado con la caja. Para volver a usarlo, inicia sesión otra vez.'
+        : 'Para volver a usar el celular, inicia sesión otra vez.',
       primary: { text: 'Cerrar sesión', danger: true },
       secondary: 'Cancelar',
     }).then((ok) => ok && void logout());
@@ -73,6 +78,7 @@ export default function Settings() {
             </section>
           </HeroHeader>
           <div className="set-body">
+            {(sell || thisDevice) && (<>
             <h2 className="section-title">Este celular</h2>
             <section className="card set-phone">
               <div className="set-phone-head">
@@ -113,6 +119,7 @@ export default function Settings() {
                 </IonButton>
               )}
             </section>
+            </>)}
 
             <h2 className="section-title">Sincronización</h2>
             <div className="card set-sync">

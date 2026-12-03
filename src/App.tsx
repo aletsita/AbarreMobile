@@ -8,6 +8,7 @@ import { guardedHistory, setGuardRole } from './session/history';
 import { SessionProvider, useSession } from './session/SessionContext';
 import Entrar from './inicio/Entrar';
 import Registro from './inicio/Registro';
+import CrearContrasena from './inicio/CrearContrasena';
 import { Splash } from './inicio/Splash';
 
 setupIonicReact({ mode: 'md' });
@@ -31,6 +32,7 @@ function PublicApp() {
     <IonRouterOutlet>
       <Route exact path="/entrar" component={Entrar} />
       <Route exact path="/registro" component={Registro} />
+      <Route exact path="/crear-contrasena" component={CrearContrasena} />
       <Route>
         <Redirect to="/entrar" />
       </Route>
