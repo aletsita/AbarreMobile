@@ -27,14 +27,23 @@
 .inv-kpi.is-active .inv-kpi-icon { background: var(--m-surface); }
 html:not(.theme-dark) .inv-kpi.is-warn .inv-kpi-icon { background: #fff4d6; color: #7a4b00; }
 html:not(.theme-dark) .inv-kpi.is-danger .inv-kpi-icon { background: #fde8e8; color: #b3261e; }
-.inv-kpi strong { font-family: var(--m-display); font-size: 28px; line-height: 1; font-weight: 700; color: var(--m-ink); font-variant-numeric: tabular-nums; }
-.inv-kpi > span:last-child { max-width: 100%; overflow: hidden; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--m-muted); text-overflow: ellipsis; white-space: nowrap; }
+/* El número se achica con el ancho para que quepan hasta 4 cifras en celulares angostos */
+.inv-kpi strong { max-width: 100%; font-family: var(--m-display); font-size: clamp(22px, 7vw, 28px); line-height: 1; font-weight: 700; color: var(--m-ink); font-variant-numeric: tabular-nums; }
+/* La etiqueta se ve completa: parte la línea en vez de cortarse con «…» */
+.inv-kpi > span:last-child { display: flex; flex-direction: column; max-width: 100%; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--m-muted); overflow-wrap: anywhere; }
+.inv-kpi > span:last-child small { font-size: 12px; font-weight: 600; color: var(--m-ink); opacity: 0.75; font-variant-numeric: tabular-nums; }
 
 /* ---------- Filtros ---------- */
 .inv-chips { display: flex; gap: 10px; margin-top: 16px; padding: 4px 16px 8px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 16px; scrollbar-width: none; }
 .inv-chips::-webkit-scrollbar { display: none; }
 .inv-chips button { flex: none; height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--m-surface); box-shadow: var(--m-shadow); color: var(--m-ink); font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; scroll-snap-align: start; cursor: pointer; }
 .inv-chips button.is-active { background: var(--m-grad-v); box-shadow: 0 8px 18px rgba(18, 63, 140, 0.32); color: #fff; font-weight: 700; }
+/* Fila de categorías: más chica que la de existencia, para que se note cuál es el filtro principal */
+.inv-chips.is-cats { gap: 8px; margin-top: 4px; }
+.inv-chips.is-cats button { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; font-size: 14px; }
+.inv-chips.is-cats button ion-icon { font-size: 16px; }
+.inv-chip-count { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--t-surface-2); color: var(--t-muted); font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
+.inv-chips.is-cats button.is-active .inv-chip-count { background: rgba(255, 255, 255, 0.22); color: #fff; }
 
 /* ---------- Lista ---------- */
 /* Colores de estado del diseño en modo claro; en oscuro se quedan los de StockBadge */
@@ -84,7 +93,7 @@ html:not(.theme-dark) .inv-meta .stock-badge.level-sin .stock-dot { background: 
   .inv-action strong { font-size: 15px; }
   .inv-action { gap: 10px; padding: 0 12px; }
   .inv-kpi { padding: 12px 10px 10px; }
-  .inv-kpi strong { font-size: 24px; }
+  .inv-kpi strong { font-size: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .inv-action:active { transform: none; }
