@@ -1,60 +1,13 @@
-
-.np-top { display: flex; gap: 12px; align-items: flex-start; }
-.np-top .np-code { flex: 1; }
-.np-top ion-icon[slot='start'] { color: var(--t-muted); margin-right: 8px; font-size: 20px; }
+/* Producto nuevo: el diseño de los campos, tarjetas, chips, ganancia y existencia está en admin/staff.css (igual que la caja web) */
 .np-code { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; font-weight: 600; }
-
 .np-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.np-price { font-size: 1.2rem; font-weight: 800; }
-.np-currency { font-weight: 700; color: var(--t-muted); margin-right: 4px; }
-.np-label { margin: 0 0 6px; }
-.np-stepper {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 54px;
-  max-width: 220px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--t-surface-3);
-}
-.np-stepper button {
-  width: 52px;
-  height: 52px;
-  border: 0;
-  background: transparent;
-  color: var(--ion-color-primary);
-  font-size: 22px;
-  display: grid;
-  place-items: center;
-}
-.np-stepper input { width: 70px; border: 0; outline: 0; background: transparent; text-align: center; font: inherit; font-size: 1.25rem; font-weight: 800; }
-
-.np-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.np-chips button {
-  height: 40px;
-  padding: 0 16px;
-  border: 1.5px solid var(--t-border-strong);
-  border-radius: 999px;
-  background: var(--t-surface);
-  font: inherit;
-  font-weight: 600;
-  font-size: 0.88rem;
-  color: var(--ion-text-color);
-}
-.np-chips button.is-active { border-color: var(--ion-color-primary); background: var(--ion-color-primary); color: var(--ion-color-primary-contrast); }
+@media (max-width: 359px) { .np-grid { grid-template-columns: minmax(0, 1fr); } }
 .np-only { margin-top: 6px; }
-.np-margin { margin: -4px 2px 0; font-size: 0.88rem; color: var(--t-muted); }
-.np-margin strong { color: var(--ion-color-success-shade); }
 
 /* Alta con la cámara y código interno */
-.np-code-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.np-code-actions ion-button { --padding-start: 10px; --padding-end: 10px; white-space: normal; }
+.np-code-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: -4px; }
+.np-code-actions ion-button { margin: 0; --border-radius: 12px; --padding-start: 10px; --padding-end: 10px; white-space: normal; }
 @media (max-width: 359px) { .np-code-actions { grid-template-columns: 1fr; } }
-.np-camera { height: 240px; border-radius: var(--t-radius); overflow: hidden; }
-.np-looking { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border-radius: var(--t-radius-sm); background: var(--t-surface-2); font-size: 0.88rem; }
+.np-camera { height: 240px; border-radius: 16px; overflow: hidden; }
+.np-looking { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--t-surface-2); font-size: 14px; }
 .np-looking ion-spinner { width: 18px; height: 18px; }
-
-/* Tarjetas del formulario con un poco más de aire y el precio de venta destacado */
-.np-price .fld-box { border-color: var(--ion-color-primary); }
-.np-margin { padding: 8px 12px; border-radius: var(--t-radius-sm); background: var(--t-success-bg); color: var(--ion-color-success-shade); }

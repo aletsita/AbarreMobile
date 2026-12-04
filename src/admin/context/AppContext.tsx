@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { ApiError } from '../../api/errors';
 import { setApiDevice, staffApi } from '../../api';
-import { money, PAYMENT_LABEL, uid, type CashMethod, type Customer, type Device, type Movement, type Product, type Sale, type Store } from '../../data/models';
+import { categoryList, money, PAYMENT_LABEL, uid, type CashMethod, type Customer, type Device, type Movement, type Product, type Sale, type Store } from '../../data/models';
 import { reservedStock, type PickupOrder } from '../../data/pickup';
 import { productInUse } from '../../data/productUse';
 import { isWeighed, qtyLabel, qtyText, roundQty } from '../../domain/weight';
@@ -31,6 +31,7 @@ import {
   toProduct,
   toStore,
   type CambiosDto,
+  type CategoriaDto,
   type CuentasCajaDto,
   type DispositivoDto,
   type EnvioDto,
@@ -81,6 +82,8 @@ interface Data {
   // Caja a la que manda este celular (la primera activa de la tienda)
   cajaId: string | null;
   store: Store;
+  // Las categorías de la tienda tal como están en el servidor (pueden existir sin productos)
+  categories: CategoriaDto[];
   products: Product[];
   // Piezas apartadas por pedidos pagados, según el servidor
   reserved: Record<string, number>;
@@ -178,7 +181,7 @@ const RETRY_MS = 30000;
 const emptyStore: Store = { name: '', owner: '', email: '', phone: '', address: '', rfc: '', register: 'la caja' };
 
 function emptyData(tiendaId: string | null = null): Data {
-  return { version: VERSION, tiendaId, cursor: 0, cajaId: null, store: emptyStore, products: [], reserved: {}, customers: [], movements: [], sent: [], orders: [], sales: [] };
+  return { version: VERSION, tiendaId, cursor: 0, cajaId: null, store: emptyStore, categories: [], products: [], reserved: {}, customers: [], movements: [], sent: [], orders: [], sales: [] };
 }
 
 function read<T>(key: string, fallback: T): T {
@@ -201,7 +204,8 @@ function write(key: string, value: unknown) {
 
 function loadData(): Data {
   const saved = read<Data | null>(DATA_KEY, null);
-  return saved && saved.version === VERSION ? saved : emptyData();
+  // Lo guardado antes de que existieran las categorías no las trae: llegan con la siguiente descarga
+  return saved && saved.version === VERSION ? { ...saved, categories: saved.categories ?? [] } : emptyData();
 }
 
 const iso = (at: number) => new Date(at).toISOString();
@@ -222,7 +226,7 @@ function reducer(s: Data, a: Action): Data {
   switch (a.type) {
     case 'SERVER_CHANGES': {
       const c = a.changes;
-      const dead = new Set([...c.eliminados.productos, ...c.eliminados.clientes]);
+      const dead = new Set([...c.eliminados.productos, ...c.eliminados.clientes, ...(c.eliminados.categorias ?? [])]);
       const merge = <T extends { id: string }>(list: T[], fresh: T[]) => {
         const ids = new Set(fresh.map((x) => x.id));
         return [...fresh, ...(c.completo ? [] : list.filter((x) => !ids.has(x.id) && !dead.has(x.id)))];
@@ -236,6 +240,7 @@ function reducer(s: Data, a: Action): Data {
         cursor: c.cursor,
         cajaId: caja?.id ?? s.cajaId,
         store: toStore(c.tienda, s.store, caja?.name ?? s.store.register),
+        categories: merge(s.categories, c.categorias ?? []),
         products: merge(s.products, c.productos.map(toProduct)).sort((x, y) => x.name.localeCompare(y.name, 'es')),
         reserved,
         customers: merge(s.customers, c.clientes.map(toCustomer)),
@@ -278,6 +283,8 @@ function reducer(s: Data, a: Action): Data {
 interface AppState {
   store: Store;
   products: ProductView[];
+  // Nombres para filtros y formularios: las del servidor en su orden, más las que ya usa algún producto
+  categories: string[];
   customers: Customer[];
   orders: PickupOrder[];
   sales: Sale[];
@@ -345,6 +352,7 @@ function productChanges(before: Product | undefined, after: Product) {
   if (!before) return `Lo diste de alta · ${qtyLabel(after.stock, after.saleType)} · ${money(after.price)}${isWeighed(after) ? '/kg' : ''}`;
   const parts: string[] = [];
   if (before.name !== after.name) parts.push(`Nombre: ${after.name}`);
+  if (before.category !== after.category) parts.push(`Categoría: ${after.category}`);
   if (before.price !== after.price) parts.push(`Precio ${money(before.price)} → ${money(after.price)}`);
   if (before.cost !== after.cost) parts.push(`Costo ${money(before.cost)} → ${money(after.cost)}`);
   if (before.stock !== after.stock) parts.push(`Existencia ${before.stock} → ${after.stock}`);
@@ -920,9 +928,15 @@ export function AppProvider({ children, tiendaId = null }: { children: ReactNode
   const registerLive = !!myRegister && myRegister.accounts.length > 0;
   const thisDevice = device ? { ...device, register: data.store.register } : null;
 
+  const categories = useMemo(() => {
+    const server = [...data.categories].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, 'es')).map((c) => c.name);
+    return categoryList(view.products, [], server);
+  }, [data.categories, view.products]);
+
   const value: AppState = {
     store: data.store,
     products: view.products,
+    categories,
     customers: data.customers,
     orders: data.orders,
     sales: data.sales,

@@ -53,14 +53,23 @@ export interface ClienteCreditoDto {
   createdAt: string;
 }
 
+export interface CategoriaDto {
+  id: string;
+  name: string;
+  color: string;
+  order: number;
+}
+
 export interface CambiosDto {
   cursor: number;
   completo: boolean;
   tienda?: TiendaDto;
   cajas: CajaDto[];
+  // Las categorías de la tienda (pueden existir sin productos)
+  categorias?: CategoriaDto[];
   productos: ProductoDto[];
   clientes: ClienteCreditoDto[];
-  eliminados: { productos: string[]; clientes: string[] };
+  eliminados: { productos: string[]; clientes: string[]; categorias?: string[] };
 }
 
 export interface EnvioDto {

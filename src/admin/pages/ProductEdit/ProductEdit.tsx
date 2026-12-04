@@ -1,13 +1,14 @@
 import { isWeighed, qtyLabel, qtyText, roundQty, type SaleType } from '../../../domain/weight';
 import { SaleTypeField } from '../../components/SaleTypeField';
 import { IonButton, IonContent, IonFooter, IonIcon, IonPage, IonToolbar, useIonRouter, useIonToast } from '@ionic/react';
-import { add, arrowDown, arrowUp, barcodeOutline, constructOutline, cubeOutline, phonePortraitOutline, pricetagOutline, pricetagsOutline, remove, saveOutline, sparklesOutline, swapVerticalOutline, trashOutline } from 'ionicons/icons';
+import { add, arrowDown, arrowUp, barcodeOutline, constructOutline, phonePortraitOutline, pricetagOutline, pricetagsOutline, remove, saveOutline, sparklesOutline, swapVerticalOutline, trashOutline } from 'ionicons/icons';
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useAppAlert } from '../../../components/AppAlert';
 import { AppHeader } from '../../../components/AppHeader';
 import { EmptyState } from '../../../components/EmptyState';
 import { AreaField, FormCard, MoneyField, SwitchField, TextField } from '../../../components/Form';
+import { CategoryField } from '../../components/CategoryField';
 import { PhotoPicker } from '../../components/PhotoPicker';
 import { StockBadge } from '../../components/StockBadge';
 import { SyncBadge } from '../../components/SyncBadge';
@@ -131,37 +132,36 @@ export default function ProductEdit() {
       <AppHeader title="Editar producto" backHref="/movil/escaner" />
       <IonContent>
         <div className="page-pad is-narrow stack">
-          <section className="pd-hero">
-            <PhotoPicker value={draft.photo} onChange={(photo) => set('photo', photo)} />
-            <div>
-              <h1>{draft.name || 'Sin nombre'}</h1>
-              <span className="pd-price">
-                <strong className="money">{money(draft.price || 0)}</strong>
-                <small>{weighed ? 'por kg' : 'por pieza'}</small>
-              </span>
-              <div className="row">
-                <StockBadge product={draft} />
-                {view.sync && <SyncBadge state={view.sync} compact />}
+          <FormCard title="Datos del producto" icon={pricetagsOutline}>
+            <div className="st-top">
+              <PhotoPicker value={draft.photo} onChange={(photo) => set('photo', photo)} />
+              <div className="st-top-fields">
+                <TextField label="Nombre del producto" value={draft.name} error={!draft.name.trim() && 'Escribe el nombre del producto'} onChange={(v) => set('name', v)} />
+                <p className="st-price">
+                  <strong>{money(draft.price || 0)}</strong>
+                  <span>{weighed ? 'por kg' : 'por pieza'}</span>
+                </p>
+                <div className="st-badges">
+                  <StockBadge product={draft} />
+                  {view.sync && <SyncBadge state={view.sync} compact />}
+                </div>
               </div>
             </div>
-          </section>
-
-          <FormCard title="Datos del producto" icon={pricetagsOutline}>
-            <TextField label="Nombre" value={draft.name} error={!draft.name.trim() && 'Escribe el nombre del producto'} onChange={(v) => set('name', v)} />
             <TextField label="Código de barras" icon={barcodeOutline} inputMode="numeric" value={draft.barcode} onChange={(v) => set('barcode', v.replace(/\s/g, ''))} />
             <div>
-              <span className="pd-label">Se vende por</span>
+              <span className="st-label">Se vende por</span>
               <SaleTypeField value={draft.saleType} onChange={setSaleType} />
             </div>
+            <CategoryField value={draft.category} onChange={(c) => set('category', c)} />
           </FormCard>
 
-          <FormCard title="Precio" icon={pricetagOutline}>
+          <FormCard title="Precio e inventario" icon={pricetagOutline}>
             <div className="form-grid">
-              <MoneyField label={weighed ? 'Precio por kg' : 'Precio de venta'} value={nums.price} error={!(draft.price > 0) && 'Pon un precio mayor a $0'} onChange={(v) => setNum('price', v)} />
-              <MoneyField label="Precio de compra" value={nums.cost} onChange={(v) => setNum('cost', v)} />
+              <MoneyField label="Precio de compra" hint="Lo que te cuesta" value={nums.cost} onChange={(v) => setNum('cost', v)} />
+              <MoneyField label={weighed ? 'Precio de venta por kg' : 'Precio de venta'} hint="Lo que cobras" value={nums.price} error={!(draft.price > 0) && 'Pon un precio mayor a $0'} onChange={(v) => setNum('price', v)} />
             </div>
             {draft.price > 0 && draft.cost > 0 && (
-              <p className={`pd-margin ${draft.price > draft.cost ? 'is-ok' : 'is-bad'}`}>
+              <p role="status" className={`st-margin ${draft.price > draft.cost ? 'is-ok' : 'is-bad'}`}>
                 {draft.price > draft.cost ? (
                   <>
                     Ganas <strong>{money(draft.price - draft.cost)}</strong> por {weighed ? 'kilo' : 'pieza'} ({Math.round(((draft.price - draft.cost) / draft.price) * 100)} %)
@@ -171,9 +171,6 @@ export default function ProductEdit() {
                 )}
               </p>
             )}
-          </FormCard>
-
-          <FormCard title="Existencia" icon={cubeOutline}>
             <div className="pd-stock">
               <TextField
                 label={weighed ? 'Kilos en tienda' : 'Piezas en tienda'}
@@ -204,7 +201,14 @@ export default function ProductEdit() {
             />
           </FormCard>
 
-          <FormCard title="App de clientes" icon={phonePortraitOutline} text="Lo que ven en Pide y recoge">
+          <FormCard title="Pide y recoge" icon={phonePortraitOutline} text="Lo que ven tus clientes en su app">
+            <SwitchField
+              label="Mostrar en la app"
+              hint={weighed ? 'Los productos por peso no se piden desde la app: se venden en caja.' : 'Si lo apagas, los clientes no lo ven en Pide y recoge.'}
+              disabled={weighed}
+              checked={!weighed && draft.showInApp !== false}
+              onChange={(v) => set('showInApp', v)}
+            />
             <AreaField
               label="Descripción"
               optional
@@ -212,13 +216,6 @@ export default function ProductEdit() {
               maxLength={300}
               value={draft.description ?? ''}
               onChange={(v) => set('description', v)}
-            />
-            <SwitchField
-              label="Mostrar en la app"
-              hint={weighed ? 'Los productos por peso no se piden desde la app: se venden en caja.' : 'Si lo apagas, los clientes no lo ven en Pide y recoge.'}
-              disabled={weighed}
-              checked={!weighed && draft.showInApp !== false}
-              onChange={(v) => set('showInApp', v)}
             />
           </FormCard>
 
