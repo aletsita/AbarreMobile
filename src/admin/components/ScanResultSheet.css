@@ -1,6 +1,6 @@
 /* ---------- Hoja del producto escaneado («Enviar a la caja», inventario y consulta) ----------
-   IonModal en modo hoja: barra de arrastre, media pantalla, se expande a pantalla completa y se cierra hacia abajo.
-   Columna de 480 px como máximo en pantallas anchas. */
+   IonModal en modo hoja: abre a la altura de su contenido (medida antes de abrir, botones incluidos), se jala hacia
+   arriba a pantalla completa y se cierra hacia abajo. Columna de 480 px como máximo en pantallas anchas. */
 .scan-sheet {
   --ss-blue: #123f8c;
   --ss-blue-soft: #e8eef8;
@@ -27,6 +27,8 @@ html.theme-dark .scan-sheet {
 .scan-sheet::part(content) { max-width: 480px; margin: 0 auto; }
 .scan-sheet::part(handle) { top: 12px; width: 44px; height: 5px; border-radius: 5px; background: #d5dae3; }
 .scan-sheet ion-content.ss-content { --background: var(--ss-surface); --padding-start: 20px; --padding-end: 20px; --padding-top: 33px; --padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+/* Copia invisible con el mismo ancho y relleno que la hoja, solo para medir su altura antes de abrirla */
+.ss-measure { position: fixed; top: 0; left: 0; z-index: -1; box-sizing: border-box; width: min(480px, 100vw); padding: 33px 20px max(28px, env(safe-area-inset-bottom)); visibility: hidden; pointer-events: none; }
 .scan-sheet :is(button, input):focus-visible { outline: 2px solid var(--ss-blue); outline-offset: 2px; }
 
 /* Cerrar */
@@ -152,7 +154,7 @@ html.theme-dark .ss-warn.is-danger { background: var(--t-danger-bg); color: var(
 .type-venta { background: var(--t-danger-bg); color: var(--ion-color-danger); }
 .type-entrada, .type-alta { background: var(--t-success-bg); color: var(--ion-color-success-shade); }
 .type-ajuste { background: var(--t-warning-bg); color: var(--t-warning-text); }
-.scan-sheet .ss-actions ion-button, .scan-sheet ion-content > ion-button { --border-radius: 22px; min-height: 56px; }
+.scan-sheet .ss-actions ion-button, .scan-sheet :is(.ss-content, .ss-measure) > ion-button { --border-radius: 22px; min-height: 56px; }
 
 /* ---------- Pantallas muy angostas ---------- */
 @media (max-width: 359px) {
