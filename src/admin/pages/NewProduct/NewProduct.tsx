@@ -19,14 +19,11 @@ import {
   barcodeOutline,
   cameraOutline,
   closeOutline,
-  cubeOutline,
-  gridOutline,
   paperPlaneOutline,
   phonePortraitOutline,
   pricetagOutline,
   pricetagsOutline,
   remove,
-  scaleOutline,
   sparklesOutline,
 } from 'ionicons/icons';
 import { useRef, useState } from 'react';
@@ -37,11 +34,12 @@ import { Notice } from '../../../components/Notice';
 import { useAppAlert } from '../../../components/AppAlert';
 import { AreaField, FormCard, MoneyField, TextField } from '../../../components/Form';
 import { generateInternalEan13 } from '../../../domain/ean13';
+import { CategoryField } from '../../components/CategoryField';
 import { PhotoPicker } from '../../components/PhotoPicker';
 import { useApp } from '../../context/AppContext';
 import { readPhoto } from '../../lib/photo';
 import { ScannerView } from '../../scanner/ScannerView';
-import { CATEGORIES, money, uid, type Product } from '../../../data/models';
+import { money, uid, type Product } from '../../../data/models';
 import './NewProduct.css';
 
 type LookupNotice = { tone: 'ok' | 'info'; text: string };
@@ -252,18 +250,32 @@ export default function NewProduct() {
           )}
 
           <FormCard title="Datos del producto" icon={pricetagsOutline}>
-            <div className="np-top">
+            <div className="st-top">
               <PhotoPicker value={photo} onChange={setPhoto} />
-              <TextField
-                className="np-code"
-                label="Código de barras"
-                icon={barcodeOutline}
-                inputMode="numeric"
-                value={barcode}
-                error={(tried && errors.barcode) || (duplicate ? errors.barcode : '')}
-                onChange={(v) => setBarcode(v.replace(/\s/g, ''))}
-              />
+              <div className="st-top-fields">
+                <TextField
+                  label="Nombre del producto"
+                  placeholder="Ej. Galletas Emperador 109 g"
+                  value={name}
+                  error={tried && errors.name}
+                  autoCapitalize="sentences"
+                  onChange={setName}
+                />
+                <p className="st-price">
+                  <strong>{Number(price) > 0 ? money(Number(price)) : '$—'}</strong>
+                  <span>{weighed ? 'por kg' : 'por pieza'}</span>
+                </p>
+              </div>
             </div>
+            <TextField
+              className="np-code"
+              label="Código de barras"
+              icon={barcodeOutline}
+              inputMode="numeric"
+              value={barcode}
+              error={(tried && errors.barcode) || (duplicate ? errors.barcode : '')}
+              onChange={(v) => setBarcode(v.replace(/\s/g, ''))}
+            />
             <div className="np-code-actions">
               <IonButton fill="outline" className="btn-lg" onClick={() => setScanning((s) => !s)} aria-expanded={scanning}>
                 <IonIcon slot="start" icon={scanning ? closeOutline : cameraOutline} />
@@ -288,71 +300,55 @@ export default function NewProduct() {
             {notice && !looking && (
               <Notice tone={notice.tone === 'ok' ? 'success' : 'info'}>{notice.text}</Notice>
             )}
-
-            <TextField
-              label="Nombre del producto"
-              placeholder="Ej. Galletas Emperador 109 g"
-              value={name}
-              error={tried && errors.name}
-              autoCapitalize="sentences"
-              onChange={setName}
-            />
-          </FormCard>
-
-          <FormCard title="Categoría" icon={gridOutline}>
-            <div className="np-chips">
-              {CATEGORIES.map((c) => (
-                <button key={c} type="button" className={c === category ? 'is-active' : ''} aria-pressed={c === category} onClick={() => setCategory(c)}>
-                  {c}
-                </button>
-              ))}
+            <div>
+              <span className="st-label">Se vende por</span>
+              <SaleTypeField value={saleType} onChange={setSaleType} />
             </div>
+            <CategoryField value={category} onChange={setCategory} />
           </FormCard>
 
-          <FormCard title="Se vende por" icon={scaleOutline}>
-            <SaleTypeField value={saleType} onChange={setSaleType} />
-          </FormCard>
-
-          <FormCard title="Precio" icon={pricetagOutline}>
+          <FormCard title="Precio e inventario" icon={pricetagOutline}>
             <div className="form-grid np-grid">
-              <MoneyField label="Precio de compra" value={cost} error={errors.cost} onChange={setCost} />
-              <MoneyField label={weighed ? 'Precio por kg' : 'Precio de venta'} className="np-price" value={price} error={tried && errors.price} onChange={setPrice} />
+              <MoneyField label="Precio de compra" hint="Lo que te cuesta" value={cost} error={errors.cost} onChange={setCost} />
+              <MoneyField label={weighed ? 'Precio de venta por kg' : 'Precio de venta'} hint="Lo que cobras" value={price} error={tried && errors.price} onChange={setPrice} />
             </div>
             {Number(price) > 0 && Number(cost) > 0 && margin > 0 && (
-              <p className="np-margin">Ganas <strong>{money(margin)}</strong> por {weighed ? 'kilo' : 'pieza'} ({Math.round((margin / Number(price)) * 100)} %)</p>
+              <p className="st-margin is-ok" role="status">
+                Ganas <strong>{money(margin)}</strong> por {weighed ? 'kilo' : 'pieza'} · {Math.round((margin / Number(price)) * 100)} % de margen
+              </p>
             )}
-          </FormCard>
-
-          <FormCard title="Existencia inicial" icon={cubeOutline} className="np-stock">
-            {weighed ? (
-              <TextField
-                label="Kilos en tienda"
-                suffix="kg"
-                inputMode="decimal"
-                placeholder="0.000"
-                value={kgStock}
-                onChange={(v) => /^\d*[.,]?\d{0,3}$/.test(v) && setKgStock(v.replace(',', '.'))}
-              />
-            ) : (
-              <div className="np-stepper">
-                <button type="button" onClick={() => setStock((s) => Math.max(0, s - 1))} aria-label="Menos">
-                  <IonIcon icon={remove} />
-                </button>
-                <input
-                  className="money"
-                  inputMode="numeric"
-                  aria-label="Existencia inicial"
-                  value={stock}
-                  onChange={(e) => setStock(Number(e.target.value.replace(/\D/g, '')) || 0)}
+            <div>
+              {!weighed && <span className="st-label">Existencia inicial</span>}
+              {weighed ? (
+                <TextField
+                  label="Kilos en tienda"
+                  suffix="kg"
+                  inputMode="decimal"
+                  placeholder="0.000"
+                  value={kgStock}
+                  onChange={(v) => /^\d*[.,]?\d{0,3}$/.test(v) && setKgStock(v.replace(',', '.'))}
                 />
-                <button type="button" onClick={() => setStock((s) => s + 1)} aria-label="Más">
-                  <IonIcon icon={add} />
-                </button>
-              </div>
-            )}
+              ) : (
+                <div className="st-stepper">
+                  <button type="button" onClick={() => setStock((s) => Math.max(0, s - 1))} aria-label="Menos">
+                    <IonIcon icon={remove} />
+                  </button>
+                  <input
+                    className="money"
+                    inputMode="numeric"
+                    aria-label="Existencia inicial"
+                    value={stock}
+                    onChange={(e) => setStock(Number(e.target.value.replace(/\D/g, '')) || 0)}
+                  />
+                  <button type="button" onClick={() => setStock((s) => s + 1)} aria-label="Más">
+                    <IonIcon icon={add} />
+                  </button>
+                </div>
+              )}
+            </div>
           </FormCard>
 
-          <FormCard title="App de clientes" icon={phonePortraitOutline} text="Lo que ven en Pide y recoge">
+          <FormCard title="Pide y recoge" icon={phonePortraitOutline} text="Lo que ven tus clientes en su app">
             <AreaField
               label="Descripción"
               optional

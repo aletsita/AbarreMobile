@@ -50,8 +50,14 @@
 
 /* ---------- Tarjeta de pedido ---------- */
 .mo-list, .mo-done { margin: 0; padding: 0; list-style: none; }
-.mo-card { position: relative; margin: 12px 16px 0; padding: 16px 18px 10px; border-radius: 26px; background: var(--m-surface); box-shadow: 0 8px 24px rgba(18, 63, 140, 0.08); }
+.mo-card { position: relative; margin: 12px 16px 0; padding: 16px 16px 12px; border-radius: 26px; background: var(--m-surface); box-shadow: 0 8px 24px rgba(18, 63, 140, 0.08); }
 .mo-card.is-waiting { box-shadow: 0 8px 24px rgba(18, 63, 140, 0.08), inset 0 0 0 1.5px #f0d9a0; }
+
+/* Arriba: folio en cápsula, hora y forma de pago a la derecha */
+.mo-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.mo-folio { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 10px; background: var(--m-blue-soft); color: var(--m-blue); font-family: var(--m-display); font-size: 14px; font-weight: 700; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.mo-when { font-size: 13px; font-weight: 500; color: var(--m-muted); }
+.mo-top .mo-flag { height: 28px; margin-left: auto; }
 
 /* Avance: 4 segmentos con su etiqueta; hasta la etapa actual en azul */
 .mo-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -71,15 +77,23 @@ html.theme-dark .mo-avatar { background: var(--m-blue-soft); color: var(--m-blue
 .mo-who-text small { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--m-muted); }
 .mo-total { flex: none; font-family: var(--m-display); font-size: 22px; line-height: 28px; font-weight: 700; color: var(--m-ink); font-variant-numeric: tabular-nums; }
 
-.mo-items { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 0; padding: 12px 14px; border-radius: 18px; background: #f4f6fa; list-style: none; }
-html.theme-dark .mo-items { background: var(--m-bg); }
+.mo-detail { margin-top: 14px; border-radius: 18px; background: #f4f6fa; overflow: hidden; }
+html.theme-dark .mo-detail { background: var(--m-bg); }
+.mo-items { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 12px 14px 4px; list-style: none; }
 .mo-items li { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 15px; line-height: 20px; color: #454b55; }
 html.theme-dark .mo-items li { color: var(--m-ink); }
 .mo-items b { flex: none; display: inline-grid; place-items: center; min-width: 30px; height: 24px; box-sizing: border-box; padding: 0 6px; border-radius: 8px; background: #e6eefb; color: #123f8c; font-family: var(--m-display); font-size: 13px; font-weight: 700; }
 html.theme-dark .mo-items b { background: var(--m-blue-soft); color: var(--m-blue); }
-.mo-items li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mo-items li > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mo-items .pthumb { flex: none; border-radius: 10px; font-weight: 700; }
+.mo-items .pthumb img { width: 100%; height: 100%; object-fit: cover; }
+.mo-items em { flex: none; font-style: normal; font-weight: 700; color: var(--m-ink); font-variant-numeric: tabular-nums; }
+.mo-items li.is-out .pthumb { opacity: 0.5; }
 .mo-items li.is-out > span { color: #b3261e; text-decoration: line-through; }
-.mo-items .mo-more { padding-left: 40px; color: var(--m-muted); font-size: 14px; }
+/* Ver todo el pedido con sus importes */
+.mo-more { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 44px; border: 0; background: none; color: var(--m-blue); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.mo-more ion-icon { font-size: 16px; transition: transform 0.2s ease; }
+.mo-more.is-open ion-icon { transform: rotate(180deg); }
 .mo-note { margin: 12px 0 0; padding: 9px 12px; border-radius: 14px; background: #fff8e5; color: #7a4b00; font-size: 14px; line-height: 20px; font-style: italic; }
 html.theme-dark .mo-note { background: var(--t-warning-bg); color: var(--t-warning-text); }
 
@@ -95,12 +109,16 @@ html.theme-dark .mo-flag.is-cash { background: var(--m-bg); color: var(--m-muted
 html.theme-dark .mo-flag.is-paid { background: var(--t-success-bg); color: var(--ion-color-success-tint); }
 html.theme-dark :is(.mo-flag.is-unsynced, .mo-flag.is-waiting, .mo-flag.is-warn) { background: var(--t-warning-bg); color: var(--t-warning-text); }
 
-.mo-act { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 52px; margin-top: 14px; border: 0; border-radius: 18px; background: linear-gradient(180deg, #1a4fae 0%, #123f8c 100%); box-shadow: 0 12px 24px rgba(18, 63, 140, 0.28); color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
-.mo-act ion-icon { font-size: 22px; }
+.mo-buttons { display: flex; gap: 8px; margin: 14px 0 6px; }
+/* Botones de la tarjeta más compactos (44 px, el mínimo cómodo para tocar) */
+.mo-act { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border: 0; border-radius: 14px; background: linear-gradient(180deg, #1a4fae 0%, #123f8c 100%); box-shadow: 0 8px 16px rgba(18, 63, 140, 0.24); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.mo-act ion-icon { font-size: 18px; }
 .mo-act:hover:not(:disabled) { filter: brightness(0.94); }
 .mo-act:disabled { opacity: 0.6; cursor: default; }
-.mo-problem { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 44px; margin-top: 4px; border: 0; border-radius: 14px; background: none; color: #c62828; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-.mo-problem ion-icon { font-size: 18px; }
+.mo-problem { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; height: 44px; padding: 0 12px; border: 1px solid #f3c7c4; border-radius: 14px; background: #fff5f4; color: #c62828; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.mo-buttons.is-solo .mo-problem { flex: 1; }
+html.theme-dark .mo-problem { border-color: transparent; background: var(--t-danger-bg); }
+.mo-problem ion-icon { font-size: 16px; }
 html.theme-dark .mo-problem { color: var(--ion-color-danger-tint); }
 
 /* Entregados hoy: tarjetas compactas */
@@ -119,7 +137,7 @@ html.theme-dark .mo-skel { background: var(--m-border); }
 .mo-skel.is-line { width: 60%; height: 16px; }
 .mo-skel.is-short { width: 35%; height: 12px; }
 .mo-skel.is-box { height: 72px; margin-top: 14px; border-radius: 18px; }
-.mo-skel.is-button { height: 52px; margin-top: 14px; border-radius: 18px; }
+.mo-skel.is-button { height: 44px; margin-top: 14px; border-radius: 14px; }
 @keyframes mo-shimmer { to { background-position: -200% 0; } }
 
 .mo-empty { margin: 12px 16px 0; }
@@ -142,6 +160,10 @@ html.theme-dark .mo-skel { background: var(--m-border); }
   .mo-filter-foot strong { font-size: 20px; line-height: 24px; }
   .mo-card, .mo-off, .mo-error, .mo-empty, .m-screen .offline-notice { margin-left: 12px; margin-right: 12px; }
   .mo-card { padding: 14px 14px 8px; }
+  /* Angosto: «Problema» queda solo con su ícono para que quepa «Escanear QR y entregar» */
+  .mo-buttons:not(.is-solo) .mo-problem { width: 44px; padding: 0; }
+  .mo-buttons:not(.is-solo) .mo-problem span { display: none; }
+  .mo-act { font-size: 13px; }
   .mo-total { font-size: 20px; }
   .mo-who-text strong { font-size: 16px; }
 }

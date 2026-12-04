@@ -1,10 +1,11 @@
-/* Píldora de sincronización con la web (encabezado azul de Pedidos) */
+/* Píldora de sincronización con la web: la misma en el encabezado azul de todas las pantallas */
 .sync-pill { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 36px; box-sizing: border-box; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
 .sync-pill ion-icon { flex: none; font-size: 18px; }
 .sync-pill.is-sincronizado, .sync-pill.is-sincronizando { background: #e3f3e8; color: #166534; }
 .sync-pill.is-sincronizado ion-icon { color: #15803d; }
 .sync-pill.is-sincronizando ion-icon { color: #15803d; animation: sync-spin 1.4s linear infinite; }
-.sync-pill.is-sin-conexion { background: #fff4d6; color: #7a4b00; }
+.sync-pill.is-sin-sincronizar { background: #fff4d6; color: #7a4b00; }
+.sync-pill.is-sin-internet { background: #fde8e8; color: #b3261e; }
 @keyframes sync-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   .sync-pill.is-sincronizando ion-icon { animation: none; }

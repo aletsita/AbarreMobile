@@ -1,8 +1,9 @@
 import { IonContent, IonIcon, IonPage, useIonToast } from '@ionic/react';
 import { archiveOutline, createOutline, cubeOutline, paperPlaneOutline, receiptOutline, scanOutline, trashOutline } from 'ionicons/icons';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { HeroHeader } from '../../../components/HeroHeader';
 import { IsotipoMark } from '../../../components/IsotipoMark';
+import { Pager, usePaged } from '../../../components/Pager';
 import { ProductThumb } from '../../../components/ProductThumb';
 import { OfflineNotice, PrimaryButton, ScreenEmpty } from '../../../components/Screen';
 import { SyncPill } from '../../../components/SyncPill';
@@ -90,6 +91,11 @@ export default function Sent() {
   const productActivity = activity.filter((a) => a.kind === 'producto' || a.kind === 'stock');
   const orderActivity = activity.filter((a) => a.kind === 'pedido');
   const removable = (s: (typeof mine)[number]) => s.status === 'en-caja' || s.status === 'pendiente';
+  // 10 por página en cada pestaña; al cambiar de pestaña vuelve a la primera
+  const top = useRef<HTMLDivElement>(null);
+  const { shown: mineShown, ...minePaged } = usePaged(mine, section);
+  const { shown: productShown, ...productPaged } = usePaged(productActivity, section);
+  const { shown: orderShown, ...orderPaged } = usePaged(orderActivity, section);
 
   const onRemove = (id: string, name: string) => {
     removeSent(id);
@@ -127,6 +133,7 @@ export default function Sent() {
           </div>
 
           {thisDevice && <OfflineNotice show={!online} />}
+          <div ref={top} aria-hidden="true" />
 
           {section === 'envios' &&
             (mine.length === 0 ? (
@@ -164,7 +171,7 @@ export default function Sent() {
                     {mine.some(removable) && <span>Toca el bote para quitar</span>}
                   </div>
                   <ul className="m-rows sent-rows">
-                    {mine.map((s) => (
+                    {mineShown.map((s) => (
                       <li key={s.id} className={`sent-row is-${s.status}`}>
                         <ProductThumb product={s.product} size={52} />
                         <span className="sent-text">
@@ -192,6 +199,7 @@ export default function Sent() {
                       </li>
                     ))}
                   </ul>
+                  <Pager paged={minePaged} noun="envíos" scrollTo={top} />
                 </section>
               </>
             ))}
@@ -222,7 +230,8 @@ export default function Sent() {
                   <div className="sent-head">
                     <h2>Productos editados e inventario</h2>
                   </div>
-                  <ActivityList items={productActivity} />
+                  <ActivityList items={productShown} />
+                  <Pager paged={productPaged} noun="cambios" scrollTo={top} />
                 </section>
               ) : (
                 productPending.length === 0 && (
@@ -240,7 +249,8 @@ export default function Sent() {
                 <div className="sent-head">
                   <h2>Pedidos que atendiste</h2>
                 </div>
-                <OrderActivityList items={orderActivity} />
+                <OrderActivityList items={orderShown} />
+                <Pager paged={orderPaged} noun="pedidos" scrollTo={top} />
               </section>
             ))}
         </div>

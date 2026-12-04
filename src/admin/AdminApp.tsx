@@ -10,6 +10,7 @@ import Link from './pages/Link/Link';
 import NewProduct from './pages/NewProduct/NewProduct';
 import Deliver from './pages/Orders/Deliver';
 import ProductEdit from './pages/ProductEdit/ProductEdit';
+import './staff.css';
 
 // Al entrar el personal: si su rol manda productos a la caja y el celular no está vinculado, primero se
 // vincula. Inventario no manda nada a la caja: no necesita vincular.
@@ -28,7 +29,8 @@ export default function AdminApp() {
   const can = usePermissions();
   return (
     <AppProvider employee={session?.name} tiendaId={session?.tiendaId ?? null}>
-      <IonRouterOutlet>
+      {/* .staff: los formularios del personal llevan el diseño de la caja web (staff.css) */}
+      <IonRouterOutlet className="staff">
         <Route exact path="/movil/inicio" component={Home} />
         <Route exact path="/movil/vincular" render={allowed(can.sell, Link)} />
         <Route exact path="/movil/producto-nuevo" render={allowed(can.inventory, NewProduct)} />
