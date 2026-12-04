@@ -4,15 +4,13 @@ import {
   IonIcon,
   IonPage,
   IonSearchbar,
-  useIonActionSheet,
-  useIonAlert,
   useIonRouter,
   useIonToast,
 } from "@ionic/react";
 import {
   alertCircleOutline,
   cashOutline,
-  closeCircleOutline,
+  chevronDown,
   createOutline,
   globeOutline,
   hourglassOutline,
@@ -26,6 +24,7 @@ import {
 } from "ionicons/icons";
 import { useEffect, useRef, useState } from "react";
 import { HeroHeader } from "../../../components/HeroHeader";
+import { ProductThumb } from "../../../components/ProductThumb";
 import { OfflineNotice } from "../../../components/Screen";
 import { SyncPill } from "../../../components/SyncPill";
 import { initials, isToday, money, shortDate, time } from "../../../data/models";
@@ -38,9 +37,11 @@ import {
   type PickupOrder,
 } from "../../../data/pickup";
 import { shortfallText } from "../../../domain/stock";
+import { lineTotal, qtyText } from "../../../domain/weight";
 import { useApp } from "../../context/AppContext";
 import { useSession } from "../../../session/SessionContext";
 import { useStoreSync } from "../../lib/useStoreSync";
+import { OrderProblemSheet } from "./OrderProblemSheet";
 import "./Orders.css";
 
 // Filtro de la lista: una etapa a la vez para no buscar los listos hasta abajo
@@ -98,8 +99,6 @@ export default function Orders() {
   // Un pedido pagado en línea solo lo cancela el dueño, o alguien más con su autorización
   const { session } = useSession();
   const isOwner = session?.staffRole === "Dueño";
-  const [sheet] = useIonActionSheet();
-  const [alert] = useIonAlert();
   const router = useIonRouter();
   const [toast] = useIonToast();
   const [chosen, setChosen] = useState<View>();
@@ -238,103 +237,42 @@ export default function Orders() {
       cssClass: "toast-app",
     });
 
-  // Igual que en la caja: si se agotó algo se avisa al cliente y el pedido sigue; si no, se cancela con un motivo
+  // Igual que en la caja: si se agotó algo se avisa al cliente y el pedido sigue; si no, se cancela con un motivo.
+  // Se elige y se llena en la hoja «Problema con el pedido».
+  const [problemOf, setProblemOf] = useState<PickupOrder>();
   const problem = (o: PickupOrder) => {
     if (!connected)
       return needConnection("Necesitas conexión con la caja para mover pedidos.");
-    void sheet({
-      header: `Problema con ${o.folio}`,
-      buttons: [
-        {
-          text: o.issue ? "Actualizar lo que se agotó" : "Se agotó un producto",
-          icon: alertCircleOutline,
-          handler: () => askShortage(o),
-        },
-        {
-          text: "Cancelar el pedido",
-          icon: closeCircleOutline,
-          role: "destructive",
-          handler: () => askCancel(o),
-        },
-        { text: "Volver", role: "cancel" },
-      ],
-    });
+    setProblemOf(o);
   };
-
-  const askShortage = (o: PickupOrder) =>
-    void alert({
-      header: "¿Qué se agotó?",
-      message:
-        "El pedido no se cancela: le avisamos al cliente para que elija otro producto, lo quite o cancele.",
-      inputs: o.items.map((i) => ({
-        type: "checkbox" as const,
-        label: `${i.qty}× ${i.name}`,
-        value: i.productId,
-        checked: !!o.issue?.missing.includes(i.productId),
-      })),
-      buttons: [
-        { text: "Volver", role: "cancel" },
-        {
-          text: "Avisar al cliente",
-          handler: (missing: string[]) => {
-            if (!missing?.length) return false;
-            void reportShortage(o.id, missing).then((r) =>
-              r.ok ? done(`Le avisamos a ${o.customer.name}`) : fail(r.message),
-            );
-          },
-        },
-      ],
-    });
-
-  // Pagado en línea: hay que reembolsar el dinero en Stripe. Si no es el dueño, el dueño escribe aquí su correo y
-  // contraseña. Si la autorización no pasa se vuelve a abrir con el motivo ya escrito.
-  const askCancel = (o: PickupOrder, prev?: { note: string; email: string; problem: string }) => {
+  const sendShortage = (o: PickupOrder, missing: string[]) =>
+    reportShortage(o.id, missing).then((r) =>
+      r.ok ? done(`Le avisamos a ${o.customer.name}`) : fail(r.message),
+    );
+  // Pagado en línea: hay que reembolsar el dinero en Stripe. Si no es el dueño, el dueño autoriza con su correo y
+  // contraseña en la hoja; si la autorización no pasa, el motivo devuelve el problema y la hoja sigue abierta.
+  const sendCancel = async (
+    o: PickupOrder,
+    note: string,
+    owner?: { email: string; password: string },
+  ): Promise<string | undefined> => {
     const paid = isPaidOnline(o);
-    const askOwner = paid && !isOwner;
-    void alert({
-      header: `¿Cancelar ${o.folio}?`,
-      subHeader: prev?.problem,
-      message: askOwner
-        ? "Este pedido ya está pagado: al cancelarlo hay que reembolsar el dinero. Escribe el motivo (el cliente lo verá) y pide al dueño que autorice con su correo y contraseña."
-        : paid
-          ? "Este pedido ya está pagado: al cancelarlo hay que reembolsar el dinero en Stripe. Escribe el motivo; el cliente lo verá en su app."
-          : "Escribe el motivo; el cliente lo verá en su app. Sus piezas dejan de estar apartadas.",
-      inputs: [
-        {
-          name: "note",
-          type: "textarea",
-          placeholder: "Ej. Hoy no abrimos por la tarde.",
-          value: prev?.note,
-          attributes: { maxlength: 200 },
-        },
-        ...(askOwner
-          ? [
-              { name: "email", type: "email" as const, placeholder: "Correo del dueño", value: prev?.email, attributes: { autocomplete: "off" } },
-              { name: "password", type: "password" as const, placeholder: "Contraseña del dueño", attributes: { autocomplete: "off" } },
-            ]
-          : []),
-      ],
-      buttons: [
-        { text: "Volver", role: "cancel" },
-        {
-          text: askOwner ? "Autorizar y cancelar" : "Cancelar pedido",
-          role: "destructive",
-          handler: ({ note, email, password }: { note?: string; email?: string; password?: string }) => {
-            if (!note?.trim()) return false;
-            if (askOwner && (!email?.trim() || !password)) return false;
-            const owner = askOwner ? { email: email!.trim().toLowerCase(), password: password! } : undefined;
-            void cancelOrder(o.id, note, owner).then((r) => {
-              if (r.ok)
-                return done(paid ? `${o.folio} cancelado. Recuerda reembolsar el pago en Stripe.` : `${o.folio} cancelado. Le avisamos a ${o.customer.name}.`);
-              if (r.code === "autorizacion-invalida" || r.code === "requiere-dueño")
-                return askCancel(o, { note, email: email ?? "", problem: r.message });
-              fail(r.message);
-            });
-          },
-        },
-      ],
-    });
+    const r = await cancelOrder(o.id, note, owner);
+    if (r.ok) {
+      done(paid ? `${o.folio} cancelado. Recuerda reembolsar el pago en Stripe.` : `${o.folio} cancelado. Le avisamos a ${o.customer.name}.`);
+      return undefined;
+    }
+    if (r.code === "autorizacion-invalida" || r.code === "requiere-dueño") return r.message;
+    fail(r.message);
+    return undefined;
   };
+
+  // Detalle de cada pedido: todos sus productos con su importe, o solo los primeros
+  const [open, setOpen] = useState<string[]>([]);
+  const toggleOpen = (id: string) =>
+    setOpen((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
+  const productOf = (productId: string, name: string) =>
+    products.find((p) => p.id === productId) ?? { name, category: "Otros" };
 
   const steps = (o: PickupOrder) => {
     const current = STEPS.findIndex(([s]) => s === o.status);
@@ -355,11 +293,32 @@ export default function Orders() {
   };
 
   const card = (o: PickupOrder) => {
+    const expanded = open.includes(o.id);
+    const shown = expanded ? o.items : o.items.slice(0, PREVIEW_ITEMS);
     const rest = o.items.length - PREVIEW_ITEMS;
     const missing = !o.issue && shortage(o);
     const unsynced = unsyncedOrders.includes(o.id);
     return (
       <li key={o.id} className={`mo-card ${o.issue ? "is-waiting" : ""}`}>
+        {/* Folio, hora y forma de pago arriba; luego el avance */}
+        <div className="mo-top">
+          <span className="mo-folio">{o.folio}</span>
+          <span className="mo-when">
+            {isToday(o.createdAt) ? `Hoy · ${time(o.createdAt)}` : shortDate(o.createdAt)}
+          </span>
+          {ACTIVE_STATUSES.includes(o.status) &&
+            (isPaidOnline(o) ? (
+              <span className="mo-flag is-paid">
+                <IonIcon icon={globeOutline} aria-hidden="true" />
+                Pagado en línea
+              </span>
+            ) : (
+              <span className="mo-flag is-cash">
+                <IonIcon icon={cashOutline} aria-hidden="true" />
+                Se paga al recoger
+              </span>
+            ))}
+        </div>
         {steps(o)}
         <div className="mo-who">
           <span className="mo-avatar" aria-hidden="true">
@@ -368,23 +327,36 @@ export default function Orders() {
           <span className="mo-who-text">
             <strong>{o.customer.name}</strong>
             <small>
-              {o.folio} · {shortDate(o.createdAt)}
+              {o.items.length} {o.items.length === 1 ? "producto" : "productos"}
             </small>
           </span>
           <strong className="mo-total">{money(o.total)}</strong>
         </div>
-        <ul className="mo-items">
-          {o.items.slice(0, PREVIEW_ITEMS).map((i) => (
-            <li
-              key={i.productId}
-              className={o.issue?.missing.includes(i.productId) ? "is-out" : ""}
-            >
-              <b>{i.qty}×</b>
-              <span>{i.name}</span>
-            </li>
-          ))}
-          {rest > 0 && <li className="mo-more">y {rest} más</li>}
-        </ul>
+        <div className="mo-detail">
+          <ul className="mo-items" id={`mo-items-${o.id}`}>
+            {shown.map((i) => (
+              <li
+                key={i.productId}
+                className={o.issue?.missing.includes(i.productId) ? "is-out" : ""}
+              >
+                <ProductThumb product={productOf(i.productId, i.name)} size={36} />
+                <b>{i.saleType === "peso" ? qtyText(i.qty, "peso") : `${i.qty}×`}</b>
+                <span>{i.name}</span>
+                {expanded && <em>{money(lineTotal(i.qty, i.price, i.saleType))}</em>}
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            className={`mo-more ${expanded ? "is-open" : ""}`}
+            aria-expanded={expanded}
+            aria-controls={`mo-items-${o.id}`}
+            onClick={() => toggleOpen(o.id)}
+          >
+            {expanded ? "Ver menos" : rest > 0 ? `Ver ${rest} más e importes` : "Ver importes"}
+            <IonIcon icon={chevronDown} aria-hidden="true" />
+          </button>
+        </div>
         {o.note && <p className="mo-note">“{o.note}”</p>}
         <div className="mo-flags">
           {unsynced && (
@@ -411,42 +383,34 @@ export default function Orders() {
               El cliente cambió productos
             </span>
           )}
-          {ACTIVE_STATUSES.includes(o.status) &&
-            (isPaidOnline(o) ? (
-              <span className="mo-flag is-paid">
-                <IonIcon icon={globeOutline} aria-hidden="true" />
-                Pagado en línea
-              </span>
-            ) : (
-              <span className="mo-flag is-cash">
-                <IonIcon icon={cashOutline} aria-hidden="true" />
-                Se paga al recoger
-              </span>
-            ))}
         </div>
-        {!o.issue && (
+        {/* «Problema» a un lado de la acción principal; si el pedido espera al cliente, queda solo */}
+        <div className={`mo-buttons ${o.issue ? "is-solo" : ""}`}>
           <button
             type="button"
-            className="mo-act"
-            disabled={busy === o.id}
-            onClick={() => void act(o)}
+            className="mo-problem"
+            onClick={() => problem(o)}
+            aria-label={`Problema con ${o.folio}`}
           >
-            {o.status === "listo" && (
-              <IonIcon icon={qrCodeOutline} aria-hidden="true" />
-            )}
-            {o.status === "listo"
-              ? "Escanear QR y entregar"
-              : ORDER_NEXT_ACTION[o.status as keyof typeof ORDER_NEXT_ACTION]}
+            <IonIcon icon={alertCircleOutline} aria-hidden="true" />
+            <span>{o.issue ? "Problema con el pedido" : "Problema"}</span>
           </button>
-        )}
-        <button
-          type="button"
-          className="mo-problem"
-          onClick={() => problem(o)}
-        >
-          <IonIcon icon={alertCircleOutline} aria-hidden="true" />
-          Problema con el pedido
-        </button>
+          {!o.issue && (
+            <button
+              type="button"
+              className="mo-act"
+              disabled={busy === o.id}
+              onClick={() => void act(o)}
+            >
+              {o.status === "listo" && (
+                <IonIcon icon={qrCodeOutline} aria-hidden="true" />
+              )}
+              {o.status === "listo"
+                ? "Escanear QR y entregar"
+                : ORDER_NEXT_ACTION[o.status as keyof typeof ORDER_NEXT_ACTION]}
+            </button>
+          )}
+        </div>
       </li>
     );
   };
@@ -595,6 +559,14 @@ export default function Orders() {
           </button>
         </IonFab>
       </IonContent>
+
+      <OrderProblemSheet
+        order={problemOf}
+        onClose={() => setProblemOf(undefined)}
+        onShortage={sendShortage}
+        onCancel={sendCancel}
+        isOwner={isOwner}
+      />
     </IonPage>
   );
 }
