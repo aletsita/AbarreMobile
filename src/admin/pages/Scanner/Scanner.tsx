@@ -44,6 +44,7 @@ import { money } from '../../../data/models';
 import { ScanResultSheet, type ScanMode } from '../../components/ScanResultSheet';
 import './Scanner.css';
 import { usePermissions } from '../../lib/permissions';
+import { StoreSyncPill } from '../../components/StoreSyncPill';
 
 interface BatchLine {
   product: ProductView;
@@ -183,7 +184,7 @@ export default function Scanner() {
     <IonPage className="m-screen">
       <IonContent className="m-screen">
         <div className={`m-col scan-layout ${typing ? 'is-typing' : ''}`}>
-          <HeroHeader title="Escáner">
+          <HeroHeader badge={<StoreSyncPill />} title="Escáner">
             {!thisDevice && can.sell ? (
               <button type="button" className="scan-status is-off" onClick={() => router.push('/movil/vincular')}>
                 <span className="scan-status-icon"><IonIcon icon={linkOutline} aria-hidden="true" /></span>

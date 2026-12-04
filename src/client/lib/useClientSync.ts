@@ -9,5 +9,5 @@ export function useClientSync() {
   const online = useOnline();
   const { loading: catalogLoading } = useCatalog();
   const { loading: ordersLoading } = useOrders();
-  return { state: useSyncPillState(!online, catalogLoading || ordersLoading), online };
+  return { state: useSyncPillState(!online, catalogLoading || ordersLoading, online), online };
 }

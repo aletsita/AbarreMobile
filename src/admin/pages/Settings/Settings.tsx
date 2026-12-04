@@ -24,6 +24,7 @@ import { STATUS_LABEL } from '../Link/Link';
 import { THEME_LABEL, useThemeMode, type ThemeMode } from '../../../lib/theme';
 import { useSession } from '../../../session/SessionContext';
 import './Settings.css';
+import { StoreSyncPill } from '../../components/StoreSyncPill';
 
 // Dentro de la app nativa ya está instalada; en el navegador solo queda la indicación manual
 const installed = Capacitor.isNativePlatform();
@@ -67,7 +68,7 @@ export default function Settings() {
     <IonPage className="m-screen">
       <IonContent className="m-screen">
         <div className="m-col">
-          <HeroHeader title="Ajustes">
+          <HeroHeader badge={<StoreSyncPill />} title="Ajustes">
             {/* Quién usa el celular */}
             <section className="set-me">
               <span className="set-me-avatar">{initials(session?.name || '?')}</span>
