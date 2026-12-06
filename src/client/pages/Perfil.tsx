@@ -25,7 +25,7 @@ export default function Perfil() {
   const [me, setMe] = useState<Customer | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [permission, setPermission] = useState<NotifyPermission | null>(null);
-  const { state: syncState, online } = useClientSync();
+  const { online } = useClientSync();
 
   useEffect(() => {
     profile().then(setMe, (e) => setError(errorMessage(e, 'No pudimos cargar tus datos.')));
@@ -46,7 +46,7 @@ export default function Perfil() {
   return (
     <IonPage className="m-screen">
       <IonContent className="m-screen">
-        <ScreenHeader title="Perfil" status={syncState} />
+        <ScreenHeader title="Perfil" />
         <div className="m-col cs-page">
           <HeaderCapsule avatar={initials(name || '?')} text={name || 'Tu perfil'} data="Cliente" />
           <OfflineNotice show={!online} text="Sin conexión. Tus datos pueden no estar al día; se actualizan al reconectar." />

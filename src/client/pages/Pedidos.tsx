@@ -75,7 +75,7 @@ function OrderCard({ order: o }: { order: Order }) {
 
 export default function Pedidos() {
   const { orders, loading, loaded, error, live, refresh } = useOrders();
-  const { state: syncState, online } = useClientSync();
+  const { online } = useClientSync();
   const [tab, setTab] = useState<Tab>('activos');
   const active = orders.filter(isActive);
   const list = tab === 'activos' ? active : orders.filter((o) => !isActive(o));
@@ -136,7 +136,7 @@ export default function Pedidos() {
         <IonRefresher slot="fixed" onIonRefresh={(e) => void refresh().finally(() => e.detail.complete())}>
           <IonRefresherContent pullingText="Jala para actualizar" refreshingText="Actualizando…" />
         </IonRefresher>
-        <ScreenHeader title="Mis pedidos" status={syncState} />
+        <ScreenHeader title="Mis pedidos" />
         <div className="m-col cs-page">
           {/* Pestañas, encimadas al encabezado */}
           <div className="m-tabs" role="tablist" aria-label="Pedidos">

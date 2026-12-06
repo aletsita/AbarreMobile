@@ -12,7 +12,8 @@
     "cap:sync": "npm run build && npx cap sync android",
     "cap:android": "npm run build && npx cap sync android && npx cap open android",
     "test": "vitest run",
-    "postinstall": "node scripts/fix-android-plugins.mjs"
+    "postinstall": "node scripts/fix-android-plugins.mjs",
+    "apk": "node scripts/build-apk.mjs"
   },
   "dependencies": {
     "@capacitor-mlkit/barcode-scanning": "^8.2.2",

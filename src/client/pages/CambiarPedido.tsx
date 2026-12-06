@@ -75,7 +75,7 @@ function Row({ product: p, qty, max, suggested = 1, disabled, onChange }: RowPro
 // Se agotó un producto: el cliente arma de nuevo SU MISMO pedido. Puede elegir otros productos en lugar de
 // los agotados (otra marca, otro tamaño) y ajustar o quitar los demás. El pedido conserva su folio y su código.
 export default function CambiarPedido() {
-  const { state: syncState, online } = useClientSync();
+  const { online } = useClientSync();
   const { id } = useParams<{ id: string }>();
   const { orders, change } = useOrders();
   const { products, byId, loading, refresh, closed } = useCatalog();
@@ -130,7 +130,7 @@ export default function CambiarPedido() {
     return (
       <IonPage className="m-screen">
         <IonContent className="m-screen">
-          <ScreenHeader title="Elegir otro producto" status={syncState} back={order ? `/cliente/pedido/${order.id}` : '/cliente/pedidos'} overlap="nada" />
+          <ScreenHeader title="Elegir otro producto" back={order ? `/cliente/pedido/${order.id}` : '/cliente/pedidos'} overlap="nada" />
           <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} /></div>
           <EmptyState
             art="search"
@@ -166,7 +166,7 @@ export default function CambiarPedido() {
   return (
     <IonPage className="m-screen">
       <IonContent className="m-screen">
-        <ScreenHeader title="Elegir otro producto" status={syncState} back={`/cliente/pedido/${order.id}`} overlap="nada" />
+        <ScreenHeader title="Elegir otro producto" back={`/cliente/pedido/${order.id}`} overlap="nada" />
         <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} /></div>
         <div className="page-pad is-narrow stack">
           <StoreClosed compact />

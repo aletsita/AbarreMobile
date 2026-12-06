@@ -209,7 +209,7 @@ function CancelNotice({ order }: { order: Order }) {
 }
 
 export default function PedidoDetalle() {
-  const { state: syncState, online } = useClientSync();
+  const { online } = useClientSync();
   const { id } = useParams<{ id: string }>();
   const { orders, load: loadOrder } = useOrders();
   const order = orders.find((o) => o.id === id);
@@ -236,7 +236,7 @@ export default function PedidoDetalle() {
     return (
       <IonPage className="m-screen">
         <IonContent className="m-screen">
-          <ScreenHeader title="Pedido" status={syncState} back="/cliente/pedidos" overlap="nada" />
+          <ScreenHeader title="Pedido" back="/cliente/pedidos" overlap="nada" />
           <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} /></div>
           {loading ? (
             <div className="cl-center" role="status">
@@ -261,7 +261,7 @@ export default function PedidoDetalle() {
   return (
     <IonPage className="m-screen">
       <IonContent className="m-screen">
-        <ScreenHeader title={order.folio ? `Pedido ${order.folio}` : 'Tu pedido'} status={syncState} back="/cliente/pedidos" overlap="nada" />
+        <ScreenHeader title={order.folio ? `Pedido ${order.folio}` : 'Tu pedido'} back="/cliente/pedidos" overlap="nada" />
         <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} /></div>
         <IonRefresher slot="fixed" onIonRefresh={(e) => void load().finally(() => e.detail.complete())}>
           <IonRefresherContent />

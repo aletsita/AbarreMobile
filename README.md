@@ -76,6 +76,19 @@ cd android
 
 Si `gradlew` no encuentra Java, define `JAVA_HOME` con el JDK de Android Studio, por ejemplo `C:\Program Files\Android\Android Studio\jbr`.
 
+### APK para distribuir (sin cable)
+
+```bash
+npm run apk                          # apk/Tendero-<versionName>-<versionCode>.apk, firmado
+npm run apk -- --subir               # suma 1 al versionCode (en cada versión que repartas)
+npm run apk -- --subir --version 1.1 # además cambia la versión visible
+```
+
+El servidor sale de `VITE_SYNC_URL` en `.env`, igual que en `cap:android`. El APK se comparte por WhatsApp, Drive o Firebase App Distribution. En el celular hay que permitir "instalar apps desconocidas" para la app con la que se abre.
+
+- **Firma:** `android/keystore.properties` (no va a git) apunta a la llave `C:\Abarre1.0\ClaveAndroid\abarre-release.jks`. En esa carpeta hay un respaldo del `.properties`. **Sin esa llave no se puede actualizar la app ya instalada**, así que respáldala fuera de esta PC.
+- **Actualizar:** Android solo instala encima un `versionCode` mayor y firmado con la misma llave. Un celular que tenga la versión debug (de Android Studio) debe desinstalarla antes.
+
 ### Modo desarrollo y modo producción
 
 `capacitor.config.ts` cambia según `CAP_MODE`. Esa variable se lee del entorno o de `.env`, y se aplica al ejecutar `npx cap sync`:

@@ -27,7 +27,7 @@ function changeText(c: OrderChange) {
 }
 
 export default function Confirmar() {
-  const { state: syncState, online } = useClientSync();
+  const { online } = useClientSync();
   const cart = useCart();
   const orders = useOrders();
   const catalog = useCatalog();
@@ -79,7 +79,7 @@ export default function Confirmar() {
     return (
       <IonPage className="m-screen">
         <IonContent className="m-screen">
-          <ScreenHeader title="Confirmar pedido" status={syncState} back="/cliente/carrito" overlap="nada" />
+          <ScreenHeader title="Confirmar pedido" back="/cliente/carrito" overlap="nada" />
           <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} text="Sin conexión. Para hacer el pedido necesitas conexión; tu carrito se queda guardado." /></div>
           <EmptyState
             art="cart"
@@ -95,7 +95,7 @@ export default function Confirmar() {
   return (
     <IonPage className="m-screen">
       <IonContent className="m-screen">
-        <ScreenHeader title="Confirmar pedido" status={syncState} back="/cliente/carrito" overlap="nada" />
+        <ScreenHeader title="Confirmar pedido" back="/cliente/carrito" overlap="nada" />
         <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} text="Sin conexión. Para hacer el pedido necesitas conexión; tu carrito se queda guardado." /></div>
         <div className="page-pad is-narrow stack">
           <StoreClosed compact />
