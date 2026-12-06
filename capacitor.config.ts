@@ -35,6 +35,12 @@ const config: CapacitorConfig = {
   android: {
     allowMixedContent: dev,
   },
+  plugins: {
+    // Con la app abierta las push no se muestran en la barra: ahí avisa el toast de la app (orders.tsx)
+    PushNotifications: {
+      presentationOptions: [],
+    },
+  },
 };
 
 export default config;

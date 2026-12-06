@@ -20,6 +20,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { money, normalize } from '../../data/models';
 import { STORE } from '../../data/seed';
 import type { CatalogProduct } from '../../api/types';
+import { photoUrl } from '../../lib/server';
 import { categoryIcon, categoryTint, ProductCard, StoreClosed } from '../components/ui';
 import { useCart } from '../lib/cart';
 import { useCatalog } from '../lib/catalog';
@@ -183,7 +184,7 @@ export default function Tienda() {
                 </button>
               </div>
               <span className="tn-banner-art" style={{ color: categoryTint(b.category).color }} aria-hidden="true">
-                {b.photo ? <img src={b.photo} alt="" /> : <IonIcon icon={categoryIcon(b.category)} />}
+                {b.photo ? <img src={photoUrl(b.photo)} alt="" /> : <IonIcon icon={categoryIcon(b.category)} />}
               </span>
             </article>
           ))}

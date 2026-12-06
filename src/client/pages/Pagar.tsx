@@ -3,12 +3,14 @@ import { alertCircleOutline, bagHandleOutline, checkmark, lockClosed, refreshOut
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { errorMessage } from '../../api/errors';
-import { AppHeader } from '../../components/AppHeader';
+import { OfflineNotice, ScreenHeader } from '../../components/Screen';
 import { EmptyState } from '../../components/EmptyState';
+import { IsotipoMark } from '../../components/IsotipoMark';
 import { money } from '../../data/models';
 import { CheckoutSteps } from '../components/CheckoutSteps';
 import { useOrders } from '../lib/orders';
 import { mountPayment } from '../lib/payment';
+import { useClientSync } from '../lib/useClientSync';
 
 type State = 'cargando' | 'listo' | 'confirmando' | 'tardando' | 'pagado' | { error: string };
 
@@ -19,6 +21,7 @@ const SLOW_MS = 25000;
 // Pantalla de pago dentro de la app. Stripe pinta el formulario de la tarjeta (con 3D Secure si el banco lo pide);
 // al terminar se pregunta al servidor hasta que confirma el pago y se pasa al pedido con su código para recoger.
 export default function Pagar() {
+  const { online } = useClientSync();
   const { id } = useParams<{ id: string }>();
   const { orders, pay, load } = useOrders();
   const order = orders.find((o) => o.id === id);
@@ -88,9 +91,10 @@ export default function Pagar() {
 
   if (!order) {
     return (
-      <IonPage>
-        <AppHeader title="Pagar pedido" backHref="/cliente/pedidos" />
-        <IonContent>
+      <IonPage className="m-screen">
+        <IonContent className="m-screen">
+          <ScreenHeader title="Pagar pedido" back="/cliente/pedidos" overlap="nada" />
+          <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} /></div>
           <EmptyState
             art="search"
             title="No encontramos ese pedido"
@@ -105,10 +109,11 @@ export default function Pagar() {
   const finishing = waiting || state === 'pagado';
 
   return (
-    <IonPage>
-      <AppHeader title="Pagar pedido" backHref={finishing ? undefined : `/cliente/pedido-creado/${id}`} />
-      <IonContent>
-        <div className="page-pad is-narrow stack">
+    <IonPage className="m-screen">
+      <IonContent className="m-screen">
+        <ScreenHeader title="Pagar pedido" back={finishing ? undefined : `/cliente/pedido-creado/${id}`} overlap="nada" />
+        <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} /></div>
+        <div className="page-pad is-narrow stack cs-pay">
           <CheckoutSteps current={state === 'pagado' ? 2 : 1} />
 
           {finishing ? (
@@ -124,9 +129,12 @@ export default function Pagar() {
                     ? 'Tu pago está hecho; la confirmación está tardando un poco más. Te avisamos en cuanto llegue.'
                     : 'Esto toma solo unos segundos. No cierres la app.'}
               </p>
-              <strong className="money cl-confirming-amount">{money(order.total)}</strong>
+              <span className="cl-confirming-amount">
+                <small>{state === 'pagado' ? 'Pagado' : 'Total'}</small>
+                <strong className="money">{money(order.total)}</strong>
+              </span>
               {state === 'tardando' && (
-                <IonButton expand="block" className="btn-lg" onClick={toOrder}>
+                <IonButton expand="block" className="btn-primary" onClick={toOrder}>
                   Ver mi pedido
                 </IonButton>
               )}
@@ -134,6 +142,7 @@ export default function Pagar() {
           ) : (
             <>
               <section className="cl-payhero">
+                <IsotipoMark className="cl-payhero-mark" />
                 <div className="cl-payhero-top">
                   <span className="cl-payhero-label">Total a pagar</span>
                   <span className="cl-payhero-safe">

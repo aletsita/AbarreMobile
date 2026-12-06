@@ -18,6 +18,7 @@ import {
 } from 'ionicons/icons';
 import { categoryColor, money } from '../../data/models';
 import { STATUS_LABEL, type CatalogProduct, type OrderStatus } from '../../api/types';
+import { photoUrl } from '../../lib/server';
 import { useCart } from '../lib/cart';
 import { useCatalog } from '../lib/catalog';
 
@@ -49,7 +50,7 @@ export function ProductImage({ product, size }: { product: { name: string; categ
       style={{ ...(size ? { width: size, height: size } : {}), color: categoryTint(product.category).color }}
       aria-hidden="true"
     >
-      {product.photo ? <img src={product.photo} alt="" /> : <IonIcon icon={categoryIcon(product.category)} />}
+      {product.photo ? <img src={photoUrl(product.photo)} alt="" /> : <IonIcon icon={categoryIcon(product.category)} />}
     </span>
   );
 }
@@ -154,14 +155,15 @@ export function StatusChip({ status }: { status: OrderStatus }) {
   return <span className={`cl-chip is-${status}`}>{STATUS_LABEL[status]}</span>;
 }
 
-export function QtyStepper({ value, min = 1, max, onChange, label }: { value: number; min?: number; max: number; onChange: (n: number) => void; label: string }) {
+// `name`: el producto, para que los botones digan de qué quitan o agregan; `disabled` apaga los dos
+export function QtyStepper({ value, min = 1, max, onChange, label, name, disabled }: { value: number; min?: number; max: number; onChange: (n: number) => void; label: string; name?: string; disabled?: boolean }) {
   return (
     <div className="cl-qty" role="group" aria-label={label}>
-      <button type="button" onClick={() => onChange(value - 1)} disabled={value <= min} aria-label="Quitar uno">
+      <button type="button" onClick={() => onChange(value - 1)} disabled={disabled || value <= min} aria-label={name ? `Quitar uno de ${name}` : 'Quitar uno'}>
         <IonIcon icon={removeOutline} />
       </button>
       <output aria-live="polite">{value}</output>
-      <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label="Agregar uno">
+      <button type="button" onClick={() => onChange(value + 1)} disabled={disabled || value >= max} aria-label={name ? `Agregar uno de ${name}` : 'Agregar uno'}>
         <IonIcon icon={addOutline} />
       </button>
     </div>

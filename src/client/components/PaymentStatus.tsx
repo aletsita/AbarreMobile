@@ -61,7 +61,7 @@ export function PaymentStatus({ order, hero }: { order: Order; hero?: boolean })
           <h2>{hero ? 'Falta tu pago' : 'Esperando tu pago'}</h2>
           <p>Paga con tarjeta para que la tienda empiece tu pedido. Si ya pagaste, se confirma solo en unos segundos.</p>
           {amount}
-          <IonButton expand="block" className="btn-lg" color="secondary" routerLink={`/cliente/pagar/${order.id}`}>
+          <IonButton expand="block" className="btn-primary" routerLink={`/cliente/pagar/${order.id}`}>
             <IonIcon slot="start" icon={cardOutline} />
             Pagar {money(order.total)}
           </IonButton>
@@ -98,7 +98,11 @@ export function PaymentStatus({ order, hero }: { order: Order; hero?: boolean })
           </span>
           <span>
             <strong>Pagado en línea · {money(p.amount ?? order.total)}</strong>
-            <small>En la tienda no pagas nada: solo muestra tu código.</small>
+            <small>
+              {p.refundDue
+                ? `Cambiaste tu pedido: te devolvemos ${money(p.refundDue)} a tu tarjeta (puede tardar algunos días). En la tienda no pagas nada.`
+                : 'En la tienda no pagas nada: solo muestra tu código.'}
+            </small>
           </span>
         </p>
       );

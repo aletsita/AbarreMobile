@@ -8,6 +8,7 @@ export interface Session {
   userId: string;
   name: string;
   staffRole?: StaffRole;
+  tiendaId?: string;
   token: string;
 }
 
@@ -22,6 +23,8 @@ interface SessionState {
   // Datos de la cuenta con sesión abierta (nombre, correo, teléfono)
   profile: () => Promise<Customer>;
   login: (email: string, password: string) => Promise<void>;
+  // Primera contraseña del personal dado de alta por el dueño; abre la sesión
+  createPassword: (email: string, password: string, phone?: string) => Promise<void>;
   logout: (reason?: LogoutReason) => Promise<void>;
   // Tareas que deben correr antes de borrar el token (por ejemplo, quitar las notificaciones)
   onBeforeLogout: (fn: (reason: LogoutReason) => Promise<void> | void) => () => void;
@@ -33,7 +36,7 @@ const fromToken = (token: string): Session | null => {
   const c = decodeToken<TokenClaims>(token);
   if (!c || (c.role !== 'cliente' && c.role !== 'personal') || !c.sub) return null;
   if (c.exp * 1000 <= Date.now()) return null;
-  return { role: c.role, userId: c.sub, name: c.name ?? '', staffRole: c.staffRole, token };
+  return { role: c.role, userId: c.sub, name: c.name ?? '', staffRole: c.staffRole, tiendaId: c.tiendaId, token };
 };
 
 const EXPIRED = 'Tu sesión venció. Vuelve a iniciar sesión.';
@@ -97,6 +100,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     clearNotice: () => setNotice(null),
     register: async (input) => begin((await api.register(input)).token),
     login: async (email, password) => begin((await api.login(email, password)).token),
+    createPassword: async (email, password, phone) => begin((await api.createPassword(email, password, phone)).token),
     logout,
     profile: () => api.me(),
     onBeforeLogout: (fn) => {

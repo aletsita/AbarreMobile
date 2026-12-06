@@ -1,3 +1,5 @@
+import type { SaleType } from '../domain/weight';
+
 // en_linea: pedido pagado en la app (Stripe); al entregarlo no se cobra
 export type PaymentMethod = 'efectivo' | 'tarjeta' | 'transferencia' | 'credito' | 'en_linea';
 
@@ -13,6 +15,8 @@ export interface Product {
   stock: number;
   minStock: number;
   barcode: string;
+  // Por pieza (sin valor) o por peso: precio por kg y existencia en kg con 3 decimales
+  saleType?: SaleType;
   photo?: string;
   // Borrado lógico (fecha ISO): no se vende ni se muestra, pero las ventas y cortes que lo nombran siguen igual
   deletedAt?: string;
@@ -25,8 +29,10 @@ export interface Product {
 export interface SaleItem {
   productId: string;
   name: string;
+  // Piezas, o kilos con 3 decimales si `saleType` es peso (entonces `price` es por kg)
   qty: number;
   price: number;
+  saleType?: SaleType;
 }
 
 export interface Sale {
@@ -166,6 +172,16 @@ export const CATEGORIES = [
   'Abarrotes', 'Bebidas', 'Botanas', 'Lácteos', 'Panadería', 'Tortillería', 'Limpieza', 'Galletas', 'Enlatados', 'Otros',
 ];
 
+// Las de la tienda (las que manda el servidor, en su orden; sin ellas, las de siempre) más las propias que
+// ya usan los productos y aún no están en el servidor. «Otros» siempre al final. Igual que en la caja web.
+export function categoryList(products: { category: string }[], extra: string[] = [], base: string[] = []) {
+  const start = base.length ? base : CATEGORIES;
+  const own = [...products.map((p) => p.category), ...extra].map((c) => c.trim()).filter(Boolean);
+  const known = new Set([...start, 'Otros'].map((c) => c.toLocaleLowerCase('es')));
+  const added = [...new Map(own.filter((c) => !known.has(c.toLocaleLowerCase('es'))).map((c) => [c.toLocaleLowerCase('es'), c])).values()];
+  return [...start.filter((c) => c.toLocaleLowerCase('es') !== 'otros'), ...added.sort((a, b) => a.localeCompare(b, 'es')), 'Otros'];
+}
+
 const CATEGORY_COLOR: Record<string, string> = {
   Abarrotes: '#7a5232',
   Bebidas: '#1f5a80',
@@ -222,4 +238,16 @@ export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
 
 export const availableCredit = (c: Customer) => Math.max(0, c.creditLimit - c.balance);
 
-export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+// UUID v4: el servidor usa estos id tal cual (envíos, productos, entradas), así no se duplican al reintentar.
+// crypto.randomUUID solo existe en contextos seguros (https o localhost); en la red local se arma a mano.
+export const uid = (): string => {
+  const c = globalThis.crypto;
+  if (typeof c?.randomUUID === 'function') return c.randomUUID();
+  const b = new Uint8Array(16);
+  if (c?.getRandomValues) c.getRandomValues(b);
+  else for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+};

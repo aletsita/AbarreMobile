@@ -1,0 +1,14 @@
+/* Paginado de las listas largas (como en la caja web): el resumen arriba y anterior / página / siguiente a lo ancho */
+.pager { display: flex; flex-direction: column; gap: 8px; margin: 12px 16px 0; padding: 12px 14px; border-radius: 16px; background: var(--t-surface); box-shadow: 0 8px 24px rgba(18, 63, 140, 0.08); }
+.pager-sum { font-size: 13px; color: var(--t-muted); text-align: center; }
+.pager-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pager-now { flex: 1; font-size: 14px; font-weight: 600; color: var(--t-ink); text-align: center; white-space: nowrap; }
+.pager-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 44px; height: 44px; padding: 0 12px; border: 1px solid var(--t-border); border-radius: 14px; background: var(--t-surface); color: var(--ion-color-primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.pager-btn ion-icon { font-size: 18px; }
+.pager-btn:active:not(:disabled) { border-color: var(--ion-color-primary); background: var(--t-primary-bg); }
+.pager-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.pager-btn:focus-visible { outline: 2px solid var(--ion-color-primary); outline-offset: 2px; }
+html.theme-dark .pager { box-shadow: none; border: 1px solid var(--t-border); }
+@media (max-width: 359px) {
+  .pager { margin-left: 12px; margin-right: 12px; }
+}

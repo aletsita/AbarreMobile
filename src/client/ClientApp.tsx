@@ -7,6 +7,7 @@ import { useSession } from '../session/SessionContext';
 import { CartProvider, useCart } from './lib/cart';
 import { CatalogProvider } from './lib/catalog';
 import { startNotify, stopNotify } from './lib/notify';
+import { startPush, stopPush } from './lib/push';
 import { OrdersProvider, useOrders } from './lib/orders';
 import CambiarPedido from './pages/CambiarPedido';
 import Carrito from './pages/Carrito';
@@ -19,6 +20,7 @@ import Perfil from './pages/Perfil';
 import Producto from './pages/Producto';
 import Tienda from './pages/Tienda';
 import './client.css';
+import './screens.css';
 
 function ClientTabs() {
   const { count } = useCart();
@@ -42,12 +44,12 @@ function ClientTabs() {
         <IonTabButton tab="carrito" href="/cliente/carrito">
           <IonIcon icon={cartOutline} />
           <IonLabel>Carrito</IonLabel>
-          {count > 0 && <IonBadge color="secondary">{count}</IonBadge>}
+          {count > 0 && <IonBadge className="tab-badge is-danger">{count}</IonBadge>}
         </IonTabButton>
         <IonTabButton tab="pedidos" href="/cliente/pedidos">
           <IonIcon icon={receiptOutline} />
           <IonLabel>Mis pedidos</IonLabel>
-          {active > 0 && <IonBadge color="warning">{active}</IonBadge>}
+          {active > 0 && <IonBadge className="tab-badge is-danger">{active}</IonBadge>}
         </IonTabButton>
         <IonTabButton tab="perfil" href="/cliente/perfil">
           <IonIcon icon={personCircleOutline} />
@@ -64,10 +66,12 @@ function NotifyBridge() {
   const router = useIonRouter();
 
   useEffect(() => {
-    void startNotify((orderId) => router.push(`/cliente/pedido/${orderId}`)).catch((e) =>
-      console.warn('[avisos] No se pudieron activar las notificaciones', e),
-    );
-    return onBeforeLogout(() => stopNotify());
+    const open = (orderId: string) => router.push(`/cliente/pedido/${orderId}`);
+    // Primero el canal de Android ("pedidos"): las push llegan a ese mismo canal
+    void startNotify(open)
+      .then(() => startPush(open))
+      .catch((e) => console.warn('[avisos] No se pudieron activar las notificaciones', e));
+    return onBeforeLogout(() => Promise.all([stopPush(), stopNotify()]).then(() => undefined));
   }, []);
 
   return null;

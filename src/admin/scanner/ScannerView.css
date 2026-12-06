@@ -126,3 +126,20 @@ html.scanner-native body { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .scan-line { animation: none; top: 50%; }
 }
+
+/* Texto de apoyo abajo (solo con `footHint`) */
+.scanner-foot {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #9fb3d9;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}

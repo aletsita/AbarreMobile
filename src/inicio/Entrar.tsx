@@ -1,7 +1,7 @@
-import { IonButton, IonIcon, IonSpinner } from '@ionic/react';
+import { IonButton, IonIcon, IonSpinner, useIonRouter } from '@ionic/react';
 import { alertCircleOutline, informationCircleOutline, lockClosedOutline, mailOutline, serverOutline } from 'ionicons/icons';
 import { useState } from 'react';
-import { errorMessage } from '../api/errors';
+import { ApiError, errorMessage } from '../api/errors';
 import { TextField } from '../components/Form';
 import { useOnline } from '../lib/online';
 import { useSession } from '../session/SessionContext';
@@ -13,6 +13,7 @@ import { EMAIL_RE } from './validation';
 // y el guardián de rutas lleva a cada quien a sus pantallas.
 export default function Entrar() {
   const { login } = useSession();
+  const router = useIonRouter();
   const online = useOnline();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -37,8 +38,16 @@ export default function Entrar() {
     try {
       await login(email.trim().toLowerCase(), password);
     } catch (err) {
-      setError(errorMessage(err, 'No pudimos iniciar sesión. Inténtalo de nuevo.'));
       setBusy(false);
+      // El dueño dio de alta este correo como personal y aún no tiene contraseña: a crearla
+      if (err instanceof ApiError && err.code === 'sin-contrasena') {
+        const d = (err.details ?? {}) as { email?: string; name?: string };
+        const q = new URLSearchParams({ correo: d.email ?? email.trim().toLowerCase(), ...(d.name ? { nombre: d.name } : {}) });
+        setPassword('');
+        router.push(`/crear-contrasena?${q}`);
+        return;
+      }
+      setError(errorMessage(err, 'No pudimos iniciar sesión. Inténtalo de nuevo.'));
     }
   };
 

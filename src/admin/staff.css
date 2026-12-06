@@ -1,0 +1,81 @@
+/* Formularios del personal con el mismo diseño que la caja web (modal de producto):
+   tarjetas blancas con borde y esquinas de 16, ícono de 36 y título en Poppins; campos de 48 px con fondo gris,
+   borde gris y esquinas de 12, que se vuelven blancos con borde azul de 2 px al escribir.
+   Todo va dentro de .staff (el contenedor de las pantallas del personal): el inicio de sesión y la app de clientes no cambian. */
+.staff {
+  --st-field: #f4f6fa;
+  --st-radius: 12px;
+  --st-card-radius: 16px;
+}
+html.theme-dark .staff { --st-field: var(--t-surface-2); }
+
+/* ---------- Tarjeta de formulario (FormCard) ---------- */
+.staff .form-card { gap: 16px; padding: 20px; border: 1px solid var(--t-border); border-radius: var(--st-card-radius); background: var(--t-surface); box-shadow: none; }
+.staff .form-card-head { gap: 12px; }
+.staff .form-card-icon { width: 36px; height: 36px; border-radius: var(--st-radius); background: var(--t-primary-bg); color: var(--ion-color-primary); font-size: 20px; }
+.staff .form-card-head h2 { font-family: var(--t-display); font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: 0; color: var(--t-ink); }
+.staff .form-card-head p { font-size: 13px; line-height: 18px; color: var(--t-muted); }
+.staff .form-card .form-grid { gap: 16px; }
+
+/* ---------- Campos ---------- */
+.staff .fld-label { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--t-ink); }
+.staff .fld-label span { font-size: 12px; font-weight: 400; }
+.staff .fld-box { min-height: 48px; padding: 0 12px; border: 1px solid var(--t-border); border-radius: var(--st-radius); background: var(--st-field); }
+.staff .fld-box:hover { border-color: var(--t-muted); }
+/* Foco: borde azul de 2 px (el segundo pixel va por dentro para que el campo no se mueva) */
+.staff .fld-box:focus-within { border-color: var(--ion-color-primary); box-shadow: inset 0 0 0 1px var(--ion-color-primary); background: var(--t-surface); }
+.staff .fld-box input, .staff .fld-box select, .staff .fld-box textarea { height: 46px; font-size: 16px; color: var(--t-ink); text-overflow: ellipsis; }
+.staff .fld-box.is-area textarea { height: auto; min-height: 92px; padding: 12px; line-height: 22px; }
+.staff .fld-box.is-select { background-color: var(--st-field); }
+.staff .fld-box.is-disabled { background-color: var(--t-surface-2); border-color: var(--t-border); }
+.staff .fld.is-invalid .fld-box { border-color: var(--ion-color-danger); }
+.staff .fld.is-invalid .fld-box:focus-within { box-shadow: inset 0 0 0 1px var(--ion-color-danger); }
+.staff .fld-hint, .staff .fld-error { font-size: 12px; line-height: 16px; }
+
+.staff .fld-switch { min-height: 64px; padding: 12px 16px; border: 1px solid var(--t-border); border-radius: var(--st-radius); background: var(--t-surface); }
+.staff .fld-switch strong { font-size: 15px; font-weight: 600; color: var(--t-ink); }
+.staff .fld-switch small { font-size: 13px; }
+
+/* ---------- Se vende por (dos tarjetas) ---------- */
+.staff .sale-type { gap: 12px; }
+.staff .sale-type button { min-height: 72px; padding: 12px 14px; border: 1px solid var(--t-border); border-radius: var(--st-radius); background: var(--t-surface); color: var(--t-ink); transition: border-color 0.15s, background 0.15s; }
+.staff .sale-type button strong { font-size: 15px; font-weight: 600; }
+.staff .sale-type button span { font-size: 13px; }
+.staff .sale-type button.is-active { border-color: var(--ion-color-primary); box-shadow: inset 0 0 0 1px var(--ion-color-primary); background: var(--t-primary-bg); }
+
+/* ---------- Bloques compartidos por alta y edición ---------- */
+/* Arriba: foto a la izquierda; nombre y precio a la derecha */
+.staff .st-top { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
+.staff .st-top-fields { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.staff .st-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin: 0; }
+.staff .st-price strong { font-family: var(--t-display); font-size: 22px; line-height: 28px; font-weight: 700; color: var(--t-ink); font-variant-numeric: tabular-nums; }
+.staff .st-price span { font-size: 14px; color: var(--t-muted); }
+.staff .st-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+@media (max-width: 359px) {
+  .staff .st-top { flex-direction: column; }
+  .staff .st-top-fields { width: 100%; }
+}
+.staff .st-label { display: block; margin-bottom: 8px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--t-ink); }
+
+/* Ganancia: verde si gana, rojo si no */
+.staff .st-margin { margin: 0; padding: 10px 12px; border-radius: var(--st-radius); font-size: 14px; line-height: 20px; font-weight: 600; }
+.staff .st-margin.is-ok { background: var(--t-success-bg); color: var(--ion-color-success-shade); }
+.staff .st-margin.is-bad { background: var(--t-danger-bg); color: var(--ion-color-danger-shade); }
+.staff .st-margin strong { font-weight: 800; }
+
+/* Categoría en chips: la elegida en azul con palomita, las demás en gris */
+.staff .st-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.staff .st-chips button { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 44px; padding: 0 16px; border: 1px solid var(--t-border); border-radius: 999px; background: var(--st-field); color: var(--t-ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.staff .st-chips button ion-icon { flex: none; font-size: 18px; }
+.staff .st-chips button.is-active { border-color: var(--ion-color-primary); background: var(--ion-color-primary); color: var(--ion-color-primary-contrast); }
+.staff .st-chips button:focus-visible { outline: 2px solid var(--ion-color-primary); outline-offset: 2px; }
+
+/* Existencia con − y +, del alto de los campos */
+.staff .st-stepper { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 240px; height: 48px; border: 1px solid var(--t-border); border-radius: var(--st-radius); background: var(--st-field); }
+.staff .st-stepper:focus-within { border-color: var(--ion-color-primary); box-shadow: inset 0 0 0 1px var(--ion-color-primary); background: var(--t-surface); }
+.staff .st-stepper button { display: grid; place-items: center; width: 48px; height: 46px; border: 0; background: transparent; color: var(--ion-color-primary); font-size: 22px; cursor: pointer; }
+.staff .st-stepper input { width: 80px; border: 0; outline: 0; background: transparent; color: var(--t-ink); text-align: center; font: inherit; font-family: var(--t-display); font-size: 18px; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .staff .sale-type button, .staff .st-chips button { transition: none; }
+}

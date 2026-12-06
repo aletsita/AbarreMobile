@@ -1,0 +1,8 @@
+/* Categoría: los chips usan .st-chips (admin/staff.css); aquí «+ Nueva» punteado y el recuadro para crearla */
+.cat-field { display: flex; flex-direction: column; min-width: 0; }
+.staff .st-chips button.is-new { border: 1.5px dashed var(--ion-color-primary); background: var(--t-surface); color: var(--ion-color-primary); }
+
+.cat-field-new { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; padding: 12px; border: 1px solid var(--t-border); border-radius: 12px; background: var(--t-surface-2); }
+.staff .cat-field-new .fld-box { background: var(--t-surface); }
+.cat-field-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cat-field-actions ion-button { margin: 0; min-height: 44px; --border-radius: 12px; }

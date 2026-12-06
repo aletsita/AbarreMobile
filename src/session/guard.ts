@@ -1,12 +1,12 @@
 import type { Role } from '../api/types';
 
 // Guardián de rutas por rol. La app tiene tres árboles de pantallas y cada sesión solo entra al suyo:
-//   sin sesión → /entrar y /registro
+//   sin sesión → /entrar, /registro y /crear-contrasena (personal sin contraseña)
 //   cliente    → /cliente/*  (Pide y recoge)
 //   personal   → /movil/*    (vincular con la caja, escáner, inventario, ajustes)
 // Cualquier otra ruta redirige al inicio de su rol. El servidor vuelve a revisar el rol en cada petición.
 
-export const PUBLIC_PATHS = ['/entrar', '/registro'];
+export const PUBLIC_PATHS = ['/entrar', '/registro', '/crear-contrasena'];
 
 export function homeFor(role: Role | null) {
   if (role === 'cliente') return '/cliente/tienda';

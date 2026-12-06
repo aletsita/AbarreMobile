@@ -3,13 +3,13 @@ import { alertCircleOutline, cardOutline, cloudOfflineOutline, createOutline, st
 import { useState } from 'react';
 import { ApiError, errorMessage } from '../../api/errors';
 import type { OrderChange, OrderConflict } from '../../api/types';
-import { AppHeader } from '../../components/AppHeader';
+import { OfflineNotice, ScreenHeader } from '../../components/Screen';
 import { EmptyState } from '../../components/EmptyState';
 import { money } from '../../data/models';
-import { useOnline } from '../../lib/online';
 import { useCart } from '../lib/cart';
 import { useCatalog } from '../lib/catalog';
 import { useOrders } from '../lib/orders';
+import { useClientSync } from '../lib/useClientSync';
 import { CheckoutSteps } from '../components/CheckoutSteps';
 import { ProductImage, StoreClosed } from '../components/ui';
 
@@ -27,10 +27,10 @@ function changeText(c: OrderChange) {
 }
 
 export default function Confirmar() {
+  const { online } = useClientSync();
   const cart = useCart();
   const orders = useOrders();
   const catalog = useCatalog();
-  const online = useOnline();
   const router = useIonRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ text: string; offline?: boolean } | null>(null);
@@ -77,9 +77,10 @@ export default function Confirmar() {
 
   if (cart.ready && !cart.lines.length && !busy) {
     return (
-      <IonPage>
-        <AppHeader title="Confirmar pedido" backHref="/cliente/carrito" />
-        <IonContent>
+      <IonPage className="m-screen">
+        <IonContent className="m-screen">
+          <ScreenHeader title="Confirmar pedido" back="/cliente/carrito" overlap="nada" />
+          <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} text="Sin conexión. Para hacer el pedido necesitas conexión; tu carrito se queda guardado." /></div>
           <EmptyState
             art="cart"
             title={changes.length ? 'Ya no queda nada de tu carrito' : 'Tu carrito está vacío'}
@@ -92,9 +93,10 @@ export default function Confirmar() {
   }
 
   return (
-    <IonPage>
-      <AppHeader title="Confirmar pedido" backHref="/cliente/carrito" offlineMessage="para hacer el pedido necesitas conexión. Tu carrito se queda guardado" />
-      <IonContent>
+    <IonPage className="m-screen">
+      <IonContent className="m-screen">
+        <ScreenHeader title="Confirmar pedido" back="/cliente/carrito" overlap="nada" />
+        <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} text="Sin conexión. Para hacer el pedido necesitas conexión; tu carrito se queda guardado." /></div>
         <div className="page-pad is-narrow stack">
           <StoreClosed compact />
           {changes.length > 0 && (
@@ -171,7 +173,7 @@ export default function Confirmar() {
       </IonContent>
       <IonFooter className="action-footer">
         <IonToolbar>
-          <IonButton expand="block" className="btn-xl" color="secondary" onClick={() => void submit()} disabled={busy || !cart.lines.length || catalog.closed}>
+          <IonButton expand="block" className="btn-primary" onClick={() => void submit()} disabled={busy || !cart.lines.length || catalog.closed}>
             {busy ? <IonSpinner name="crescent" /> : changes.length ? `Confirmar y pagar con los cambios · ${money(cart.total)}` : `Confirmar y pagar · ${money(cart.total)}`}
           </IonButton>
         </IonToolbar>

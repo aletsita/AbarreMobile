@@ -1,5 +1,6 @@
+import { isWeighed, qtyText } from '../../domain/weight';
 import { IonIcon } from '@ionic/react';
-import { addCircleOutline, barcodeOutline, closeCircle, keypadOutline, textOutline } from 'ionicons/icons';
+import { addCircleOutline, arrowForward, barcodeOutline, closeCircle, scanOutline } from 'ionicons/icons';
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import type { ProductView } from '../context/AppContext';
 import { money } from '../../data/models';
@@ -19,6 +20,8 @@ interface Props {
   blurOnPick?: boolean;
   size?: 'md' | 'lg';
   missingLabel?: string;
+  // Botón azul «Enviar código» al final del campo: hace lo mismo que Enter
+  sendButton?: boolean;
 }
 
 export interface BarcodeSearchHandle {
@@ -37,6 +40,7 @@ export const BarcodeSearch = forwardRef<BarcodeSearchHandle, Props>(function Bar
     blurOnPick,
     size = 'md',
     missingLabel = 'Dar de alta',
+    sendButton,
   },
   ref,
 ) {
@@ -91,7 +95,7 @@ export const BarcodeSearch = forwardRef<BarcodeSearchHandle, Props>(function Bar
   return (
     <div className={`bsearch is-${size}`}>
       <div className={`bsearch-box ${focused ? 'is-focused' : ''}`}>
-        <IonIcon icon={barcodeOutline} className="bsearch-icon" aria-hidden="true" />
+        <IonIcon icon={sendButton ? scanOutline : barcodeOutline} className="bsearch-icon" aria-hidden="true" />
         <input
           ref={input}
           type="search"
@@ -128,7 +132,19 @@ export const BarcodeSearch = forwardRef<BarcodeSearchHandle, Props>(function Bar
             }}
             aria-label={numeric ? 'Escribir nombre' : 'Escribir número'}
           >
-            <IonIcon icon={numeric ? textOutline : keypadOutline} />
+            <span aria-hidden="true">{numeric ? 'Aa' : '123'}</span>
+          </button>
+        )}
+        {sendButton && (
+          <button
+            type="button"
+            className="bsearch-send"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={submit}
+            disabled={!code}
+            aria-label="Enviar código"
+          >
+            <IonIcon icon={arrowForward} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -148,7 +164,7 @@ export const BarcodeSearch = forwardRef<BarcodeSearchHandle, Props>(function Bar
                 <span className="bsearch-name">
                   <strong>{p.name}</strong>
                   <span>
-                    {p.barcode} · {p.stock} pzas {p.sync && <SyncBadge state={p.sync} compact />}
+                    {p.barcode} · {isWeighed(p) ? qtyText(p.stock, 'peso') : `${p.stock} pzas`} {p.sync && <SyncBadge state={p.sync} compact />}
                   </span>
                 </span>
                 <span className="bsearch-price money">

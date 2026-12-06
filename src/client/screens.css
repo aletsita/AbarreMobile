@@ -1,0 +1,246 @@
+/* ---------- Pantallas del cliente con encabezado azul (Carrito, Mis pedidos, Perfil, Producto y secundarias) ----------
+   Encabezado, cápsula, aviso de sin conexión y botón principal vienen de components/Screen.css; los tokens
+   (--m-*) de .m-screen (HeroHeader.css). La Tienda conserva su diseño propio (client.css). */
+
+.cs-page { padding-bottom: 24px; }
+.cs-card { background: var(--m-surface); border-radius: 24px; box-shadow: 0 8px 24px rgba(18, 63, 140, 0.08); }
+html.theme-dark .cs-card { box-shadow: var(--m-shadow); }
+.cs-round-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: #e6eefb; color: var(--m-blue); font-size: 20px; }
+html.theme-dark .cs-round-icon { background: var(--m-blue-soft); }
+.cs-section { margin: 22px 22px 10px; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--m-muted); }
+.cs-hint { margin: 12px 22px 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--m-muted); }
+.cs-hint.is-flush { margin: 10px 0 0; }
+.cs-stale { margin: 12px 16px 0; padding: 10px 14px; border-radius: 16px; background: var(--m-warn-bg); color: var(--m-warn-text); font-size: 14px; font-weight: 600; }
+.cs-closed:has(.cl-closed) { margin: 12px 16px 0; }
+.cs-notice-wrap:empty { display: none; }
+/* Las pantallas secundarias conservan su contenido en .page-pad; solo se alinea a la columna */
+.m-screen .page-pad.is-narrow { max-width: 480px; margin: 0 auto; }
+
+/* Botón principal sin el anillo por defecto; foco visible propio */
+.m-screen ion-button.btn-primary.ion-focused, .m-screen ion-button.btn-primary:focus-visible { outline: 2px solid var(--m-blue); outline-offset: 2px; border-radius: 20px; }
+.m-screen :is(.cs-remove, .cs-row-btn, .cs-order, .cl-qty button, .cs-note textarea):focus-visible { outline: 2px solid var(--m-blue); outline-offset: 2px; }
+
+/* ---------- Selector de cantidad (cápsula azul claro; − y + de 32 px con área táctil de 44 px) ---------- */
+.m-screen .cl-qty { flex: none; gap: 2px; height: 40px; box-sizing: border-box; padding: 0 4px; background: #e6eefb; }
+html.theme-dark .m-screen .cl-qty { background: var(--m-blue-soft); }
+.m-screen .cl-qty button { position: relative; width: 32px; height: 32px; color: var(--m-blue); font-size: 18px; }
+.m-screen .cl-qty button::after { content: ''; position: absolute; inset: -6px; }
+.m-screen .cl-qty button:last-child { background: var(--m-surface); box-shadow: 0 2px 6px rgba(18, 63, 140, 0.18); }
+.m-screen .cl-qty button:disabled { color: var(--m-blue); opacity: 0.4; }
+.m-screen .cl-qty output { min-width: 28px; font-family: var(--m-display); font-size: 16px; font-weight: 700; color: var(--m-ink); }
+
+/* ---------- Carrito ---------- */
+.cs-lines { margin: 16px 16px 0; padding: 0; list-style: none; overflow: hidden; border-radius: 26px; }
+.cs-line { position: relative; display: flex; gap: 14px; padding: 14px 16px; }
+.cs-line + .cs-line::before { content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: #f0f2f6; }
+html.theme-dark .cs-line + .cs-line::before { background: var(--m-border); }
+.cs-line .cl-img { width: 68px; height: 68px; border-radius: 20px; background: var(--m-bg); }
+.cs-line .cl-img img { object-fit: contain; }
+.cs-line-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cs-line-top { display: flex; align-items: flex-start; gap: 10px; }
+.cs-line-name { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 16px; line-height: 21px; font-weight: 600; color: var(--m-ink); overflow-wrap: anywhere; }
+.cs-line-sub { flex: none; font-family: var(--m-display); font-size: 18px; line-height: 22px; font-weight: 700; color: var(--m-ink); white-space: nowrap; }
+.cs-line-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--m-muted); }
+.cs-line-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.cs-remove { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 999px; background: #fdecec; color: var(--m-danger); font-size: 19px; cursor: pointer; }
+html.theme-dark .cs-remove { background: var(--t-danger-bg); color: var(--ion-color-danger); }
+
+.cs-note { margin: 12px 16px 0; padding: 14px 16px; border-radius: 22px; }
+.cs-note-head { display: flex; align-items: center; gap: 12px; }
+.cs-note-head > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.cs-note-head strong { font-family: var(--m-display); font-size: 15px; line-height: 20px; font-weight: 700; color: var(--m-ink); }
+.cs-note-head small { font-size: 13px; line-height: 18px; color: var(--m-muted); }
+.cs-note-field { display: flex; align-items: flex-end; gap: 8px; margin-top: 12px; min-height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 16px; background: var(--m-bg); }
+.cs-note textarea { flex: 1; min-width: 0; min-height: 48px; max-height: 112px; box-sizing: border-box; padding: 13px 0; border: 0; background: transparent; color: var(--m-ink); font: inherit; font-size: 16px; line-height: 22px; resize: none; overflow-y: auto; border-radius: 8px; }
+.cs-note textarea::placeholder { color: var(--m-placeholder); }
+.cs-note-count { flex: none; padding-bottom: 14px; font-size: 12px; font-weight: 600; color: var(--m-muted); font-variant-numeric: tabular-nums; }
+.cs-payline { display: flex; align-items: center; gap: 8px; margin: 12px 22px 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--m-muted); }
+.cs-payline ion-icon { flex: none; font-size: 18px; color: var(--m-blue); }
+
+/* Barra fija de total (Carrito) o de agregar (Producto), encima de la barra inferior */
+.cs-totalbar { --background: transparent; box-shadow: none; }
+.cs-totalbar::before { display: none; }
+.cs-totalbar-in { box-sizing: border-box; display: flex; align-items: center; gap: 12px; max-width: 480px; margin: 0 auto; padding: 14px 16px; border-radius: 28px 28px 0 0; background: var(--m-surface); box-shadow: 0 -12px 28px rgba(14, 37, 71, 0.1); }
+.cs-totalbar.is-product .cs-totalbar-in { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+.cs-total { flex: none; display: flex; flex-direction: column; min-width: 0; }
+.cs-total span { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--m-muted); white-space: nowrap; }
+.cs-total strong { font-family: var(--m-display); font-size: 28px; line-height: 34px; font-weight: 700; color: var(--m-ink); white-space: nowrap; }
+ion-button.btn-primary.cs-cta { flex: 1; min-width: 0; height: 56px; --border-radius: 20px; --padding-start: 16px; --padding-end: 16px; font-size: 17px; }
+/* Ionic marca el botón apagado con .button-disabled (el atributo disabled="false" también existe y no cuenta) */
+ion-button.btn-primary.cs-cta.button-disabled { --box-shadow: none; opacity: 1; --background: #c9d1de; color: #4b5563; }
+html.theme-dark ion-button.btn-primary.cs-cta.button-disabled { --background: var(--m-border); color: var(--m-muted); }
+.cs-totalbar.is-product .cl-qty { height: 56px; padding: 0 5px; }
+.cs-totalbar.is-product .cl-qty button { width: 44px; height: 44px; font-size: 20px; }
+.cs-totalbar.is-product .cl-qty button::after { inset: 0; }
+.cs-totalbar.is-product .cl-qty output { min-width: 30px; font-size: 18px; }
+
+/* ---------- Mis pedidos ---------- */
+.cs-orders { display: flex; flex-direction: column; gap: 12px; margin: 16px 16px 0; padding: 0; list-style: none; }
+.cs-order { position: relative; display: flex; flex-direction: column; gap: 12px; width: 100%; padding: 16px 44px 16px 18px; border: 0; border-radius: 26px; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cs-order.is-alert { box-shadow: inset 0 0 0 2px var(--m-danger), 0 8px 24px rgba(18, 63, 140, 0.08); }
+.cs-order-top { display: flex; align-items: flex-start; gap: 12px; }
+.cs-order-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cs-order-id strong { font-family: var(--m-display); font-size: 19px; line-height: 24px; font-weight: 700; color: var(--m-ink); }
+.cs-order-id small { font-size: 13px; line-height: 18px; color: var(--m-muted); }
+.cs-order-total { flex: none; font-family: var(--m-display); font-size: 22px; line-height: 26px; font-weight: 700; color: var(--m-ink); white-space: nowrap; }
+.cs-order-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cs-progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cs-progress span { height: 6px; border-radius: 999px; background: #e3e8f1; }
+.cs-progress span.is-done { background: var(--m-blue); }
+html.theme-dark .cs-progress span { background: var(--m-border); }
+html.theme-dark .cs-progress span.is-done { background: var(--m-blue); }
+.cs-order-items { display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 20px; color: var(--m-ink); }
+.cs-order-items > span { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs-order-items small { font-size: 13px; color: var(--m-muted); }
+.cs-order-items b, .cs-cart-chip { flex: none; display: inline-grid; place-items: center; min-width: 28px; height: 22px; box-sizing: border-box; padding: 0 6px; border-radius: 7px; background: #e6eefb; color: var(--m-blue); font-family: var(--m-display); font-size: 12px; font-weight: 700; }
+html.theme-dark .cs-order-items b { background: var(--m-blue-soft); }
+.cs-order .cl-order-alert { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--m-danger); }
+.cs-order-go { position: absolute; top: 50%; right: 14px; transform: translateY(-50%); font-size: 20px; color: var(--m-muted); }
+
+/* Estado del pedido en píldora con punto de color (el texto siempre acompaña al color) */
+.m-screen .cl-chip { gap: 6px; height: 26px; box-sizing: border-box; padding: 0 10px; font-size: 12px; }
+.m-screen .cl-chip::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.m-screen .cl-chip.is-pendiente { background: #fff4d6; color: #7a4b00; }
+.m-screen .cl-chip.is-pendiente::before { background: #e09a00; }
+.m-screen .cl-chip.is-preparando { background: #e6eefb; color: #1d4fa8; }
+.m-screen .cl-chip.is-preparando::before { background: #2f6fd6; }
+.m-screen .cl-chip.is-listo { background: #e3f3e8; color: #166534; }
+.m-screen .cl-chip.is-listo::before { background: #15803d; }
+.m-screen .cl-chip.is-entregado { background: #eef1f6; color: #4b5563; }
+.m-screen .cl-chip.is-entregado::before { background: #9aa3b2; }
+.m-screen .cl-pay-chip { height: 26px; box-sizing: border-box; padding: 0 10px; font-size: 12px; }
+html.theme-dark .m-screen :is(.cl-chip, .cl-pay-chip) { background: var(--m-bg); color: var(--m-ink); }
+
+/* ---------- Perfil ---------- */
+.cs-rows { margin: 0 16px; padding: 0; list-style: none; overflow: hidden; }
+.cs-rows + .cs-rows, .cs-theme + .cs-rows { margin-top: 16px; }
+.cs-rows > li { position: relative; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 16px; }
+.cs-rows > li + li::before { content: ''; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: #f0f2f6; }
+html.theme-dark .cs-rows > li + li::before { background: var(--m-border); }
+.cs-rows > li:has(.cs-row-btn) { padding: 0; }
+.cs-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cs-row-text small { font-size: 13px; line-height: 18px; color: var(--m-muted); }
+.cs-row-text strong { overflow: hidden; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--m-ink); text-overflow: ellipsis; white-space: nowrap; }
+.cs-rows-loading { justify-content: center; }
+.cs-rows .cs-stale { margin: 0; border-radius: 0; }
+.cs-row-btn { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cs-chevron { flex: none; font-size: 20px; color: var(--m-muted); }
+.cs-row-btn.is-danger { background: #fdecec; }
+.cs-row-btn.is-danger :is(strong, .cs-chevron) { color: var(--m-danger); }
+.cs-row-btn.is-danger .cs-round-icon { background: #fff; color: var(--m-danger); }
+html.theme-dark .cs-row-btn.is-danger { background: var(--t-danger-bg); }
+html.theme-dark .cs-row-btn.is-danger :is(strong, .cs-chevron) { color: var(--ion-color-danger); }
+html.theme-dark .cs-row-btn.is-danger .cs-round-icon { background: var(--m-surface); color: var(--ion-color-danger); }
+.cs-notif { display: flex; gap: 12px; margin: 0 16px; padding: 14px 16px; }
+.cs-notif strong { display: block; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--m-ink); }
+.cs-notif p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--m-muted); }
+ion-button.btn-primary.cs-notif-btn { height: 44px; margin-top: 12px; --border-radius: 999px; font-size: 15px; }
+.cs-theme { margin: 0 16px; padding: 8px; }
+
+/* ---------- Detalle de producto ---------- */
+.cs-photo { position: relative; z-index: 2; display: grid; place-items: center; height: 264px; box-sizing: border-box; margin: -64px 16px 0; padding: 24px; border-radius: 30px; background: var(--m-surface); box-shadow: 0 8px 24px rgba(18, 63, 140, 0.12); overflow: hidden; }
+/* La foto ocupa el recuadro interior (24 px de margen) y se ajusta sin recortarse ni deformarse */
+.cs-photo img { position: absolute; inset: 24px; display: block; width: calc(100% - 48px); height: calc(100% - 48px); max-width: none; object-fit: contain; object-position: center; }
+.cs-photo-ph { width: 96px; height: 96px; color: #b8c8e8; }
+.cs-photo.is-loading img { opacity: 0; }
+.cs-photo.is-loading::before { content: ''; position: absolute; inset: 24px; border-radius: 20px; background: linear-gradient(90deg, #eef1f6 0%, #f7f9fc 50%, #eef1f6 100%); background-size: 200% 100%; animation: cs-shimmer 1.2s ease-in-out infinite; }
+html.theme-dark .cs-photo.is-loading::before { background: var(--m-border); animation: none; }
+@keyframes cs-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.cs-info { padding: 18px 22px 0; }
+.cs-cat { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; background: #e6eefb; color: var(--m-blue); font-size: 13px; font-weight: 700; }
+html.theme-dark .cs-cat { background: var(--m-blue-soft); }
+.cs-name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; margin: 10px 0 0; overflow: hidden; font-family: var(--m-display); font-size: 26px; line-height: 1.2; font-weight: 700; color: var(--m-ink); overflow-wrap: anywhere; }
+.cl-price.cs-price { display: block; margin-top: 6px; font-family: var(--m-display); font-size: 36px; line-height: 44px; font-weight: 700; letter-spacing: 0; color: var(--m-blue); }
+.cl-price.cs-price sup { top: -4px; margin-left: 2px; font-size: 18px; vertical-align: top; }
+.cs-avail-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.cs-avail-row .cl-avail { height: 32px; box-sizing: border-box; padding: 0 12px; font-size: 13px; }
+.cs-avail-row .cl-avail.is-low { background: #fff1cc; color: #7a4b00; }
+.cs-avail-row .cl-avail.is-low::before { background: #e09a00; }
+.cs-avail-row .cl-avail.is-out { background: #fdecec; color: #c62828; }
+html.theme-dark .cs-avail-row .cl-avail.is-low { background: var(--m-warn-bg); color: var(--m-warn-text); }
+html.theme-dark .cs-avail-row .cl-avail.is-out { background: var(--t-danger-bg); color: var(--ion-color-danger); }
+.cs-incart { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--m-blue); }
+.cs-incart ion-icon { font-size: 17px; }
+.cs-desc { margin: 16px 16px 0; padding: 16px 18px; }
+.cs-desc h3 { margin: 0; font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #6b7280; }
+.cs-desc p { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #454b55; overflow-wrap: anywhere; }
+html.theme-dark .cs-desc :is(h3, p) { color: var(--m-muted); }
+/* Comprimida en 3 líneas; «Ver más» la abre */
+.cs-desc p.is-clamped { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.cs-desc-more { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: 0 0 -10px -4px; padding: 0 4px; border: 0; background: transparent; color: var(--ion-color-primary, #123f8c); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.cs-desc-more ion-icon { font-size: 16px; transition: transform 0.15s; }
+.cs-desc-more.is-open ion-icon { transform: rotate(180deg); }
+.cs-desc-more:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .cs-desc-more ion-icon { transition: none; } }
+.cs-pickup { display: flex; align-items: center; gap: 12px; margin: 12px 16px 0; padding: 12px 16px; border-radius: 20px; background: #e6eefb; font-size: 14px; line-height: 20px; color: var(--m-ink); }
+html.theme-dark .cs-pickup { background: var(--m-blue-soft); }
+.cs-pickup strong { font-weight: 700; }
+.cs-pickup-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--m-surface); color: var(--m-blue); font-size: 20px; }
+
+/* ---------- Angostas (360 px) ---------- */
+@media (max-width: 380px) {
+  .cs-lines, .cs-note, .cs-orders, .cs-rows, .cs-notif, .cs-theme, .cs-desc, .cs-pickup, .cs-stale { margin-left: 12px; margin-right: 12px; }
+  .cs-photo { height: 220px; margin-left: 12px; margin-right: 12px; }
+  .cs-section, .cs-payline, .cs-hint { margin-left: 18px; margin-right: 18px; }
+  .cs-info { padding-left: 18px; padding-right: 18px; }
+  .cs-name { font-size: 22px; }
+  .cs-line { gap: 12px; padding: 12px 14px; }
+  .cs-totalbar-in { padding-left: 12px; padding-right: 12px; gap: 10px; }
+  .cs-total strong { font-size: 24px; line-height: 30px; }
+  ion-button.btn-primary.cs-cta { font-size: 15px; --padding-start: 12px; --padding-end: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-photo.is-loading::before { animation: none; }
+}
+
+/* ---------- Pasos del pedido (Confirmar, Pagar, Pedido enviado) en azul ---------- */
+.m-screen .cl-steps li + li::before { background: #dfe5ef; }
+.m-screen .cl-steps li.is-done + li::before { background: var(--m-blue); }
+.m-screen .cl-steps-dot { border-color: #dfe5ef; }
+.m-screen .cl-steps li.is-current { color: var(--m-ink); }
+.m-screen .cl-steps li.is-current .cl-steps-dot { border-color: var(--m-blue); background: var(--m-grad-v); color: #fff; box-shadow: 0 0 0 4px rgba(18, 63, 140, 0.16); }
+.m-screen .cl-steps li.is-done { color: var(--m-blue); }
+.m-screen .cl-steps li.is-done .cl-steps-dot { border-color: var(--m-blue); background: #e6eefb; color: var(--m-blue); }
+html.theme-dark .m-screen .cl-steps li.is-done .cl-steps-dot { background: var(--m-blue-soft); }
+html.theme-dark .m-screen :is(.cl-steps li + li::before, .cl-steps-dot) { border-color: var(--m-border); }
+
+/* Botón principal en las barras de acción de las pantallas secundarias */
+.m-screen .action-footer ion-button.btn-primary { width: 100%; height: 56px; --border-radius: 20px; font-size: 17px; }
+.m-screen .action-footer ion-button.btn-primary.button-disabled { --box-shadow: none; opacity: 1; --background: #c9d1de; color: #4b5563; }
+
+/* Elegir otro producto: lo que ya pagó el cliente y cuánto se le devuelve */
+.cl-swap-credit { margin: 0; padding: 12px 16px; border-radius: 18px; background: #e6eefb; color: var(--m-blue); font-size: 14px; line-height: 20px; font-weight: 600; }
+.cl-swap-credit.is-over { background: #fdecec; color: var(--m-danger); }
+html.theme-dark .cl-swap-credit { background: var(--m-blue-soft); }
+html.theme-dark .cl-swap-credit.is-over { background: var(--t-danger-bg); color: var(--ion-color-danger); }
+
+/* ---------- Pagar pedido: total en azul, recuadro de Stripe en tarjeta blanca y confirmación en azul ---------- */
+.cs-pay { gap: 16px; }
+.cs-pay .cl-payhero { position: relative; gap: 8px; padding: 22px 22px 20px; border-radius: 26px; background: var(--m-grad); color: #fff; box-shadow: 0 14px 28px rgba(18, 63, 140, 0.3); overflow: hidden; }
+.cs-pay .cl-payhero > :not(.cl-payhero-mark) { position: relative; z-index: 1; }
+.cl-payhero-mark { position: absolute; z-index: 0; right: -26px; bottom: -40px; width: 150px; height: 150px; opacity: 0.8; pointer-events: none; }
+.cs-pay .cl-payhero-label { font-size: 14px; color: rgba(255, 255, 255, 0.8); }
+.cs-pay .cl-payhero-safe { height: 30px; padding: 0 12px; background: rgba(255, 255, 255, 0.18); font-size: 13px; }
+.cs-pay .cl-payhero-amount { font-family: var(--m-display); font-size: 42px; line-height: 1.1; font-weight: 700; letter-spacing: 0; }
+.cs-pay .cl-payhero-meta { margin-top: 6px; font-size: 13px; color: rgba(255, 255, 255, 0.85); }
+.cs-pay .cl-paybox { padding: 10px; border: 0; border-radius: 24px; box-shadow: 0 8px 24px rgba(18, 63, 140, 0.08); }
+.cs-pay .cl-paybox-skeleton span { border-radius: 14px; }
+.cs-pay .cl-paybox-skeleton .is-btn { background: linear-gradient(180deg, #c5d3ee 0%, #b3c5ea 100%); }
+.cs-pay .cl-paybox-foot { color: var(--m-muted); font-size: 13px; }
+.cs-pay .cl-paybox-foot ion-icon { color: var(--m-blue); }
+
+.cs-pay .cl-confirming { gap: 12px; padding: 32px 22px 26px; border: 0; border-radius: 26px; background: var(--m-surface); box-shadow: 0 8px 24px rgba(18, 63, 140, 0.08); }
+.cs-pay .cl-confirming h1 { font-family: var(--m-display); font-size: 22px; line-height: 28px; font-weight: 700; color: var(--m-ink); }
+.cs-pay .cl-confirming p { font-size: 15px; line-height: 1.5; color: var(--m-muted); }
+.cs-pay .cl-confirming-ring { width: 96px; height: 96px; background: #e6eefb; color: var(--m-blue); }
+html.theme-dark .cs-pay .cl-confirming-ring { background: var(--m-blue-soft); }
+.cs-pay .cl-confirming-spin { width: 56px; height: 56px; border-color: rgba(18, 63, 140, 0.18); border-top-color: var(--m-blue); }
+.cs-pay .cl-confirming.is-done .cl-confirming-ring { background: var(--m-grad-v); color: #fff; box-shadow: 0 12px 24px rgba(18, 63, 140, 0.3); }
+.cl-confirming-amount { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; margin-top: 4px; padding: 14px; box-sizing: border-box; border-radius: 20px; background: #e6eefb; }
+html.theme-dark .cl-confirming-amount { background: var(--m-blue-soft); }
+.cl-confirming-amount small { font-size: 13px; font-weight: 600; color: var(--m-blue); }
+.cl-confirming-amount strong { font-family: var(--m-display); font-size: 30px; line-height: 36px; font-weight: 700; color: var(--m-blue); }
+.cs-pay .cl-alert.is-danger { border: 0; border-radius: 20px; }
+@media (max-width: 380px) {
+  .cs-pay .cl-payhero-amount { font-size: 36px; }
+}

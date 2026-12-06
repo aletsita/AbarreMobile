@@ -1,18 +1,21 @@
-import { IonButton, IonContent, IonFooter, IonIcon, IonPage, IonSpinner, IonToolbar } from '@ionic/react';
-import { arrowForward, trashOutline } from 'ionicons/icons';
-import { AppHeader } from '../../components/AppHeader';
-import { EmptyState } from '../../components/EmptyState';
-import { AreaField } from '../../components/Form';
+import { IonButton, IonContent, IonFooter, IonIcon, IonPage, IonSpinner } from '@ionic/react';
+import { arrowForward, cardOutline, cartOutline, chatbubbleEllipsesOutline, storefrontOutline, trashOutline } from 'ionicons/icons';
+import { HeaderCapsule, OfflineNotice, PrimaryButton, ScreenEmpty, ScreenHeader } from '../../components/Screen';
 import { money } from '../../data/models';
 import { ProductImage, QtyStepper, StoreClosed } from '../components/ui';
 import { useCart } from '../lib/cart';
 import { useCatalog } from '../lib/catalog';
+import { useClientSync } from '../lib/useClientSync';
 
 export const NOTE_MAX = 200;
 
+const pieces = (n: number) => `${n} ${n === 1 ? 'pieza' : 'piezas'}`;
+
 export default function Carrito() {
   const cart = useCart();
-  const { closed } = useCatalog();
+  const { closed, store } = useCatalog();
+  const { online } = useClientSync();
+  const hasLines = cart.ready && cart.lines.length > 0;
 
   let body;
   if (!cart.ready) {
@@ -23,92 +26,120 @@ export default function Carrito() {
     );
   } else if (!cart.lines.length) {
     body = (
-      <EmptyState
-        art="cart"
+      <ScreenEmpty
+        icon={cartOutline}
         title="Tu carrito está vacío"
-        text="Agrega productos desde la tienda y aquí arma tu pedido."
-        action={<IonButton routerLink="/cliente/tienda" routerDirection="root">Ir a la tienda</IonButton>}
+        text="Agrega productos desde la tienda."
+        action={
+          <PrimaryButton routerLink="/cliente/tienda" routerDirection="root">
+            Ir a la tienda
+          </PrimaryButton>
+        }
       />
     );
   } else {
     body = (
-      <div className="stack">
-        <div className="cl-cart-head">
-          <h1>Tu carrito</h1>
-          <span className="cl-cart-count">
-            {cart.count} {cart.count === 1 ? 'pieza' : 'piezas'}
-          </span>
-        </div>
-
-        <ul className="cl-cart-lines">
+      <>
+        <ul className="cs-card cs-lines">
           {cart.lines.map((l) => (
-            <li key={l.productId} className="card cl-cart-line">
-              <ProductImage product={l} size={72} />
-              <div className="cl-cart-info">
-                <div className="cl-cart-top">
-                  <strong>{l.name}</strong>
-                  <button type="button" className="cl-cart-remove" onClick={() => cart.remove(l.productId)} aria-label={`Quitar ${l.name}`}>
-                    <IonIcon icon={trashOutline} />
-                  </button>
+            <li key={l.productId} className="cs-line">
+              <ProductImage product={l} size={68} />
+              <div className="cs-line-info">
+                <div className="cs-line-top">
+                  <strong className="cs-line-name">{l.name}</strong>
+                  <span className="cs-line-sub">{money(l.price * l.qty)}</span>
                 </div>
-                <span className="muted">
-                  {money(l.price)} c/u{l.qty >= l.stock && <span className="cl-cart-max"> · máximo disponible</span>}
+                <span className="cs-line-meta">
+                  {money(l.price)} c/u
+                  {l.qty >= l.stock && <span className="cl-cart-max">Máximo disponible</span>}
                 </span>
-                <div className="cl-cart-bottom">
-                  <QtyStepper label={`Cantidad de ${l.name}`} value={l.qty} max={l.stock} onChange={(n) => cart.setQty(l.productId, n)} />
-                  <span className="money cl-cart-sub">{money(l.price * l.qty)}</span>
+                <div className="cs-line-actions">
+                  <QtyStepper label={`Cantidad de ${l.name}`} name={l.name} value={l.qty} max={l.stock} onChange={(n) => cart.setQty(l.productId, n)} />
+                  <button type="button" className="cs-remove" onClick={() => cart.remove(l.productId)} aria-label={`Quitar ${l.name} del carrito`}>
+                    <IonIcon icon={trashOutline} aria-hidden="true" />
+                  </button>
                 </div>
               </div>
             </li>
           ))}
         </ul>
 
-        <section className="card cl-cart-note">
-          <AreaField
-            label="Nota para la tienda"
-            optional
-            rows={2}
-            maxLength={NOTE_MAX}
-            placeholder="Ej. Las tortillas bien calientitas"
-            value={cart.note}
-            onChange={cart.setNote}
-            hint={`${cart.note.length}/${NOTE_MAX}`}
-          />
-        </section>
-
-        <section className="card cl-cart-total">
-          <div>
-            <span>Productos</span>
+        <section className="cs-card cs-note">
+          <div className="cs-note-head">
+            <span className="cs-round-icon">
+              <IonIcon icon={chatbubbleEllipsesOutline} aria-hidden="true" />
+            </span>
             <span>
-              {cart.count} {cart.count === 1 ? 'pieza' : 'piezas'}
+              <strong id="cs-note-title">Nota para la tienda</strong>
+              <small>Opcional: algo que deban saber al prepararlo</small>
             </span>
           </div>
-          <div className="is-total">
-            <span>Total</span>
-            <strong className="money">{money(cart.total)}</strong>
+          <div className="cs-note-field">
+            <textarea
+              aria-labelledby="cs-note-title"
+              rows={1}
+              maxLength={NOTE_MAX}
+              placeholder="Ej. Las tortillas bien calientitas"
+              value={cart.note}
+              onChange={(e) => cart.setNote(e.target.value)}
+              onInput={(e) => {
+                const t = e.currentTarget;
+                t.style.height = 'auto';
+                t.style.height = `${t.scrollHeight}px`;
+              }}
+            />
+            <span className="cs-note-count" aria-live="polite">
+              {cart.note.length}/{NOTE_MAX}
+            </span>
           </div>
         </section>
-      </div>
+
+        <p className="cs-payline">
+          <IonIcon icon={cardOutline} aria-hidden="true" />
+          Pagas en línea con tarjeta al confirmar y recoges en la tienda
+        </p>
+      </>
     );
   }
 
+  const label = closed ? 'La tienda está cerrada' : !online ? 'Necesitas conexión para pedir' : 'Hacer pedido';
+  const canOrder = !closed && online;
+
   return (
-    <IonPage>
-      <AppHeader title="Carrito" offlineMessage="tu carrito se queda guardado. Para hacer el pedido necesitas conexión" />
-      <IonContent>
-        <div className="page-pad is-narrow">
-          {cart.lines.length > 0 && <StoreClosed compact />}
+    <IonPage className="m-screen">
+      <IonContent className="m-screen">
+        <ScreenHeader title="Carrito" overlap={hasLines ? 'capsula' : 'nada'} />
+        <div className={`m-col cs-page ${hasLines ? 'has-totalbar' : ''}`}>
+          {hasLines && (
+            <HeaderCapsule
+              icon={storefrontOutline}
+              text={store?.nombre ? `Recoges en ${store.nombre}` : 'Pides aquí y recoges en tienda'}
+              data={pieces(cart.count)}
+            />
+          )}
+          <OfflineNotice show={!online} text="Sin conexión. Tu carrito se queda guardado; para hacer el pedido necesitas conexión." />
+          {hasLines && (
+            <div className="cs-closed">
+              <StoreClosed compact />
+            </div>
+          )}
           {body}
         </div>
       </IonContent>
-      {cart.lines.length > 0 && (
-        <IonFooter className="action-footer">
-          <IonToolbar>
-            <IonButton expand="block" className="btn-xl" routerLink={closed ? undefined : '/cliente/confirmar'} disabled={closed}>
-              {closed ? 'La tienda está cerrada' : `Hacer pedido · ${money(cart.total)}`}
-              {!closed && <IonIcon slot="end" icon={arrowForward} />}
+      {hasLines && (
+        <IonFooter className="cs-totalbar">
+          <div className="cs-totalbar-in">
+            <div className="cs-total">
+              <span>
+                Total · {cart.lines.length} {cart.lines.length === 1 ? 'producto' : 'productos'}
+              </span>
+              <strong>{money(cart.total)}</strong>
+            </div>
+            <IonButton className="btn-primary cs-cta" routerLink={canOrder ? '/cliente/confirmar' : undefined} disabled={!canOrder}>
+              {label}
+              {canOrder && <IonIcon slot="end" icon={arrowForward} />}
             </IonButton>
-          </IonToolbar>
+          </div>
         </IonFooter>
       )}
     </IonPage>

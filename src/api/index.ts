@@ -13,9 +13,15 @@ function transport(): Transport {
 
 let token: string | null = null;
 let onExpired: (() => void) | null = null;
+// Celular vinculado con la caja: la API lo anota en lo que manda este celular (envíos)
+let deviceId: string | null = null;
 
 export const setApiToken = (t: string | null) => {
   token = t;
+};
+export const getApiToken = () => token;
+export const setApiDevice = (id: string | null) => {
+  deviceId = id;
 };
 // La sesión se registra aquí para cerrarse cuando el servidor responde 401
 export const onSessionExpired = (fn: (() => void) | null) => {
@@ -25,8 +31,9 @@ export const onSessionExpired = (fn: (() => void) | null) => {
 async function call<T>(method: Method, path: string, opts: Omit<RequestOptions, 'token'> = {}): Promise<T> {
   const t = transport();
   const sent = token;
+  const headers = deviceId ? { 'X-Dispositivo': deviceId, ...opts.headers } : opts.headers;
   try {
-    return await t.request<T>(method, path, { ...opts, token: sent });
+    return await t.request<T>(method, path, { ...opts, headers, token: sent });
   } catch (e) {
     // Un 401 sin token (por ejemplo, contraseña equivocada) no es una sesión vencida
     if (e instanceof ApiError && e.status === 401 && sent && sent === token) onExpired?.();
@@ -34,16 +41,27 @@ async function call<T>(method: Method, path: string, opts: Omit<RequestOptions, 
   }
 }
 
+// Rutas del personal (caja, inventario, envíos, pedidos de la tienda): ver AbarreAPI/README.md
+export const staffApi = <T>(method: Method, path: string, body?: unknown) => call<T>(method, path, body !== undefined ? { body } : {});
+
 export const api = {
   register: (input: { name: string; email: string; phone: string; password: string }) =>
     call<AuthResponse>('POST', '/auth/registro', { body: input }),
+  // 409 sin-contrasena: personal que el dueño dio de alta y aún no crea su contraseña (ver createPassword)
   login: (email: string, password: string) => call<AuthResponse>('POST', '/auth/entrar', { body: { email, password } }),
+  createPassword: (email: string, password: string, phone?: string) =>
+    call<AuthResponse>('POST', '/auth/crear-contrasena', { body: { email, password, phone: phone || undefined } }),
   logout: () => call<void>('POST', '/auth/salir'),
   me: () => call<Customer>('GET', '/yo'),
+  // Token de Firebase de este celular (notificaciones push). push = false si el servidor no tiene Firebase.
+  registerPush: (token: string, platform: 'android' | 'ios') =>
+    call<{ push: boolean }>('POST', '/avisos/dispositivos', { body: { token, platform } }),
 
   catalog: () => call<CatalogProduct[]>('GET', '/catalogo'),
   // Solo personal de la tienda (403 para clientes). 409 si está en una cuenta o apartado en un pedido.
   deleteProduct: (id: string) => call<void>('DELETE', `/productos/${encodeURIComponent(id)}`),
+  // El celular se desvincula: la caja lo quita de «Dispositivos» (el mismo DELETE que usa la caja)
+  removeDevice: (id: string) => call<void>('DELETE', `/dispositivos/${encodeURIComponent(id)}`),
   store: () => call<StoreStatus>('GET', '/tienda'),
   orders: () => call<Order[]>('GET', '/pedidos'),
   order: (id: string) => call<Order>('GET', `/pedidos/${encodeURIComponent(id)}`),

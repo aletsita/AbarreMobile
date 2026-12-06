@@ -14,9 +14,11 @@ interface Props {
   lastScanned?: string;
   square?: boolean;
   formats?: string[];
+  // Con `footHint`, la indicación va abajo como texto de apoyo y la cápsula de arriba queda solo para avisos
+  footHint?: string;
 }
 
-export function ScannerView({ enabled, paused, onCode, hint = 'Apunta al código de barras', lastScanned, square, formats }: Props) {
+export function ScannerView({ enabled, paused, onCode, hint = 'Apunta al código de barras', lastScanned, square, formats, footHint }: Props) {
   const [hits, setHits] = useState(0);
   // Vive lo mismo que la pantalla: al pausar y reanudar la cámara, el último código sigue bloqueado unos segundos
   const guard = useRef(createRepeatGuard());
@@ -63,7 +65,9 @@ export function ScannerView({ enabled, paused, onCode, hint = 'Apunta al código
       ) : cam.canRead ? (
         hint
       ) : (
-        'Este navegador no lee códigos con la cámara'
+        <>
+          <IonIcon icon={videocamOffOutline} aria-hidden="true" /> Este navegador no lee códigos con la cámara
+        </>
       )}
     </span>
   );
@@ -150,9 +154,13 @@ export function ScannerView({ enabled, paused, onCode, hint = 'Apunta al código
 
       {active && (
         <div className="scanner-top">
-          {hintText}
+          {(!footHint || showOk || !cam.canRead) && hintText}
           {torchButton}
         </div>
+      )}
+
+      {active && footHint && (
+        <span className="scanner-foot">{cam.canRead ? footHint : 'Escribe el código abajo para enviarlo a la caja'}</span>
       )}
     </div>
   );

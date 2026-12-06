@@ -1,0 +1,90 @@
+/* ---------- Piezas compartidas de las pantallas con encabezado azul ----------
+   Los tokens (--m-*) vienen de .m-screen (HeroHeader.css). */
+
+/* Encabezado: barra fija (título) + extensión que se desplaza (ahí se encima la cápsula o la foto).
+   Las dos usan el mismo degradado del mismo alto total, así se ven como una sola pieza. */
+.sh, .sh-ext { --sh-bar: calc(env(safe-area-inset-top) + 84px); --sh-total: calc(var(--sh-bar) + 32px); background: var(--m-grad); background-size: 100% var(--sh-total); }
+.sh.is-foto, .sh-ext.is-foto { --sh-total: calc(var(--sh-bar) + 76px); }
+.sh.is-nada { --sh-total: var(--sh-bar); }
+.sh {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-sizing: border-box;
+  height: var(--sh-bar);
+  padding: calc(env(safe-area-inset-top) + 20px) 20px 20px;
+  border-radius: 0 0 30px 30px;
+  background-position: 0 0;
+  color: #fff;
+  overflow: hidden;
+}
+.sh-ext { position: relative; z-index: 1; height: 62px; margin-top: -30px; border-radius: 0 0 30px 30px; background-position: 0 100%; }
+.sh-ext.is-foto { height: 106px; }
+/* Marca de agua: la canasta tenue, cortada a la derecha */
+.sh-mark { position: absolute; z-index: 0; top: 6px; right: -30px; width: 140px; height: 140px; opacity: 0.8; pointer-events: none; }
+.sh-row { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; height: 44px; min-width: 0; }
+.sh-row h1 { flex: 1; min-width: 0; margin: 0; overflow: hidden; font-family: var(--m-display); font-size: 26px; line-height: 34px; font-weight: 700; color: #fff; text-overflow: ellipsis; white-space: nowrap; }
+.sh.is-foto .sh-row h1, .sh-back + h1 { font-size: 22px; }
+.sh-back {
+  --background: rgba(255, 255, 255, 0.18);
+  --background-hover: rgba(255, 255, 255, 0.26);
+  --color: #fff;
+  --border-radius: 999px;
+  --padding-start: 0;
+  --padding-end: 0;
+  --icon-font-size: 24px;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+.sh-back:focus-visible, .sh-back.ion-focused { outline: 2px solid #fff; outline-offset: 2px; border-radius: 999px; }
+
+/* Cápsula encimada al encabezado */
+.hcap { position: relative; z-index: 2; display: flex; align-items: center; gap: 10px; height: 56px; box-sizing: border-box; margin: -28px 16px 0; padding: 0 8px 0 10px; border-radius: 999px; background: var(--m-surface); box-shadow: 0 8px 24px rgba(18, 63, 140, 0.12); }
+.hcap-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: #e6eefb; color: #123f8c; font-size: 20px; }
+.hcap-icon.is-avatar { font-family: var(--m-display); font-size: 15px; font-weight: 700; }
+html.theme-dark .hcap-icon { background: var(--m-blue-soft); color: var(--m-blue); }
+.hcap-text { flex: 1; min-width: 0; overflow: hidden; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--m-ink); text-overflow: ellipsis; white-space: nowrap; }
+.hcap-data { flex: none; display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; background: #e6eefb; color: #123f8c; font-size: 14px; font-weight: 700; white-space: nowrap; }
+html.theme-dark .hcap-data { background: var(--m-blue-soft); color: var(--m-blue); }
+
+/* Aviso de sin conexión (no permanente) */
+.offline-notice { display: flex; align-items: center; gap: 10px; margin: 12px 16px 0; padding: 12px 16px; border-radius: 20px; background: #fff4d6; color: #7a4b00; font-size: 14px; line-height: 20px; font-weight: 600; overflow: hidden; max-height: 120px; transition: opacity 0.2s ease, max-height 0.2s ease, margin 0.2s ease, padding 0.2s ease; animation: notice-in 0.2s ease-out; }
+.offline-notice ion-icon { flex: none; font-size: 22px; }
+.offline-notice.is-leaving { opacity: 0; max-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; }
+html.theme-dark .offline-notice { background: var(--t-warning-bg); color: var(--t-warning-text); }
+@keyframes notice-in { from { opacity: 0; max-height: 0; } }
+
+/* Botón principal */
+ion-button.btn-primary {
+  --background: linear-gradient(180deg, #1a4fae 0%, #123f8c 100%);
+  --background-hover: linear-gradient(180deg, #164499 0%, #0e3370 100%);
+  --border-radius: 18px;
+  --box-shadow: 0 12px 24px rgba(18, 63, 140, 0.28);
+  --padding-start: 24px;
+  --padding-end: 24px;
+  height: 52px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+ion-button.btn-primary ion-icon { font-size: 22px; }
+
+/* Estado vacío grande */
+.screen-empty { display: flex; flex-direction: column; align-items: center; margin: 56px 24px 0; text-align: center; }
+.screen-empty-icon { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 999px; background: #e6eefb; color: #123f8c; font-size: 44px; }
+html.theme-dark .screen-empty-icon { background: var(--m-blue-soft); color: var(--m-blue); }
+.screen-empty h2 { margin: 20px 0 0; font-family: var(--m-display); font-size: 22px; line-height: 28px; font-weight: 700; color: var(--m-ink); }
+.screen-empty p { max-width: 300px; margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--m-muted); }
+.screen-empty .btn-primary { margin-top: 22px; --border-radius: 999px; }
+
+.m-screen :is(.hcap, .screen-empty) :is(button, a, ion-button):focus-visible { outline: 2px solid #123f8c; outline-offset: 2px; }
+
+@media (max-width: 380px) {
+  .sh { padding-left: 16px; padding-right: 16px; }
+  .hcap, .offline-notice { margin-left: 12px; margin-right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .offline-notice { animation: none; transition: none; }
+}

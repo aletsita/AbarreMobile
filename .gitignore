@@ -8,3 +8,6 @@ dev-dist
 
 # Configuración de Firebase (se pone a mano, ver README)
 android/app/google-services.json
+
+# APKs firmados generados con npm run apk
+apk/

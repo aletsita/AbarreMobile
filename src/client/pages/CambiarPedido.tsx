@@ -3,13 +3,14 @@ import { addOutline, alertCircleOutline, checkmarkOutline, closeCircleOutline, r
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ApiError, errorMessage } from '../../api/errors';
-import { hasIssue, type CatalogProduct, type OrderConflict, type OrderItem } from '../../api/types';
-import { AppHeader } from '../../components/AppHeader';
+import { hasIssue, paidCredit, type CatalogProduct, type OrderConflict, type OrderItem } from '../../api/types';
+import { OfflineNotice, ScreenHeader } from '../../components/Screen';
 import { EmptyState } from '../../components/EmptyState';
 import { money, normalize } from '../../data/models';
 import { Availability, ProductImage, StoreClosed } from '../components/ui';
 import { useCatalog } from '../lib/catalog';
 import { useOrders } from '../lib/orders';
+import { useClientSync } from '../lib/useClientSync';
 
 const MAX_SUGGESTIONS = 6;
 
@@ -74,6 +75,7 @@ function Row({ product: p, qty, max, suggested = 1, disabled, onChange }: RowPro
 // Se agotó un producto: el cliente arma de nuevo SU MISMO pedido. Puede elegir otros productos en lugar de
 // los agotados (otra marca, otro tamaño) y ajustar o quitar los demás. El pedido conserva su folio y su código.
 export default function CambiarPedido() {
+  const { online } = useClientSync();
   const { id } = useParams<{ id: string }>();
   const { orders, change } = useOrders();
   const { products, byId, loading, refresh, closed } = useCatalog();
@@ -96,9 +98,10 @@ export default function CambiarPedido() {
     void refresh();
   }, []);
 
-  // El catálogo ya descuenta lo que este pedido tiene apartado: para sus propios productos se devuelve
+  // El catálogo ya descuenta lo que este pedido tiene apartado (también lo agotado, que la caja sigue guardando):
+  // para sus propios productos se devuelve. Así, si la tienda vuelve a surtir lo agotado, se libera para elegirlo.
   const own = (pid: string) => order?.items.find((i) => i.productId === pid)?.qty ?? 0;
-  const maxFor = (pid: string) => (byId(pid)?.stock ?? 0) + (missingIds.includes(pid) ? 0 : own(pid));
+  const maxFor = (pid: string) => (byId(pid)?.stock ?? 0) + own(pid);
   const set = (pid: string, qty: number) =>
     setPicked((m) => {
       const next = { ...m };
@@ -118,12 +121,17 @@ export default function CambiarPedido() {
   );
   const total = lines.reduce((t, l) => t + l.qty * l.price, 0);
   const count = lines.reduce((n, l) => n + l.qty, 0);
+  // Pedido pagado: el cambio no puede pasar de lo cobrado; lo que sobre se devuelve a la tarjeta
+  const credit = order ? paidCredit(order) : null;
+  const over = credit !== null && total > credit + 0.001;
+  const refund = credit !== null && !over ? Math.max(0, credit - total) : 0;
 
   if (!order || !hasIssue(order)) {
     return (
-      <IonPage>
-        <AppHeader title="Elegir otro producto" backHref={order ? `/cliente/pedido/${order.id}` : '/cliente/pedidos'} />
-        <IonContent>
+      <IonPage className="m-screen">
+        <IonContent className="m-screen">
+          <ScreenHeader title="Elegir otro producto" back={order ? `/cliente/pedido/${order.id}` : '/cliente/pedidos'} overlap="nada" />
+          <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} /></div>
           <EmptyState
             art="search"
             title="Este pedido ya no necesita cambios"
@@ -156,9 +164,10 @@ export default function CambiarPedido() {
   };
 
   return (
-    <IonPage>
-      <AppHeader title="Elegir otro producto" backHref={`/cliente/pedido/${order.id}`} />
-      <IonContent>
+    <IonPage className="m-screen">
+      <IonContent className="m-screen">
+        <ScreenHeader title="Elegir otro producto" back={`/cliente/pedido/${order.id}`} overlap="nada" />
+        <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} /></div>
         <div className="page-pad is-narrow stack">
           <StoreClosed compact />
           {loading && !products.length ? (
@@ -170,7 +179,7 @@ export default function CambiarPedido() {
             <>
               {missing.map((item) => {
                 const now = byId(item.productId);
-                const back = !!now && now.stock > 0;
+                const back = !!now && maxFor(item.productId) > 0;
                 // Si ya volvió a haber, el mismo producto va primero
                 const options = [...(back ? [now!] : []), ...suggestionsFor(item, now, products, chosenIds)];
                 return (
@@ -217,6 +226,16 @@ export default function CambiarPedido() {
                 </section>
               )}
 
+              {credit !== null && (
+                <p className={`cl-swap-credit ${over ? 'is-over' : ''}`} role="status">
+                  {over
+                    ? `Tu cambio cuesta ${money(total)} y pagaste ${money(credit)}. Quita ${money(total - credit)} para poder guardarlo.`
+                    : refund > 0
+                      ? `Ya pagaste ${money(credit)}. Con este cambio te devolvemos ${money(refund)} a tu tarjeta.`
+                      : `Ya pagaste ${money(credit)}. Puedes elegir productos por hasta esa cantidad.`}
+                </p>
+              )}
+
               {error && (
                 <div className="form-error" role="alert">
                   <IonIcon icon={alertCircleOutline} />
@@ -229,11 +248,13 @@ export default function CambiarPedido() {
       </IonContent>
       <IonFooter className="action-footer">
         <IonToolbar>
-          <IonButton expand="block" className="btn-xl" disabled={busy || closed || count === 0} onClick={() => void save()}>
+          <IonButton expand="block" className="btn-primary" disabled={busy || closed || count === 0 || over} onClick={() => void save()}>
             {busy ? (
               <IonSpinner name="crescent" />
             ) : count === 0 ? (
               'Elige al menos un producto'
+            ) : over ? (
+              `Pasa de lo que pagaste · ${money(total)}`
             ) : (
               <>
                 <IonIcon slot="start" icon={checkmarkOutline} />
