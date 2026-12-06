@@ -14,7 +14,7 @@ const pieces = (n: number) => `${n} ${n === 1 ? 'pieza' : 'piezas'}`;
 export default function Carrito() {
   const cart = useCart();
   const { closed, store } = useCatalog();
-  const { state: syncState, online } = useClientSync();
+  const { online } = useClientSync();
   const hasLines = cart.ready && cart.lines.length > 0;
 
   let body;
@@ -108,7 +108,7 @@ export default function Carrito() {
   return (
     <IonPage className="m-screen">
       <IonContent className="m-screen">
-        <ScreenHeader title="Carrito" status={syncState} overlap={hasLines ? 'capsula' : 'nada'} />
+        <ScreenHeader title="Carrito" overlap={hasLines ? 'capsula' : 'nada'} />
         <div className={`m-col cs-page ${hasLines ? 'has-totalbar' : ''}`}>
           {hasLines && (
             <HeaderCapsule

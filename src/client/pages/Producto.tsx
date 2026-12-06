@@ -59,7 +59,7 @@ function ProductDescription({ text }: { text: string }) {
 export default function Producto() {
   const { id } = useParams<{ id: string }>();
   const { byId, loading, error, refresh, closed } = useCatalog();
-  const { state: syncState, online } = useClientSync();
+  const { online } = useClientSync();
   const cart = useCart();
   const router = useIonRouter();
   const [toast] = useIonToast();
@@ -150,7 +150,7 @@ export default function Producto() {
   return (
     <IonPage className="m-screen">
       <IonContent className="m-screen">
-        <ScreenHeader title="Producto" status={syncState} back="/cliente/tienda" overlap={p ? 'foto' : 'nada'} />
+        <ScreenHeader title="Producto" back="/cliente/tienda" overlap={p ? 'foto' : 'nada'} />
         <div className="m-col cs-page cs-product">{body}</div>
       </IonContent>
       {p && (

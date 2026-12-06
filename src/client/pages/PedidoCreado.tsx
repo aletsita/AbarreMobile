@@ -15,7 +15,7 @@ import { alreadyAsked, declineNotify, notifyPermission, requestNotify } from '..
 import { useClientSync } from '../lib/useClientSync';
 
 export default function PedidoCreado() {
-  const { state: syncState, online } = useClientSync();
+  const { online } = useClientSync();
   const { id } = useParams<{ id: string }>();
   const { orders } = useOrders();
   const order = orders.find((o) => o.id === id);
@@ -58,7 +58,7 @@ export default function PedidoCreado() {
   return (
     <IonPage className="m-screen">
       <IonContent className="m-screen">
-        <ScreenHeader title={paying ? 'Pagar pedido' : 'Pedido enviado'} status={syncState} overlap="nada" />
+        <ScreenHeader title={paying ? 'Pagar pedido' : 'Pedido enviado'} overlap="nada" />
         <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} /></div>
         <div className="page-pad is-narrow">
           {order && paying ? (

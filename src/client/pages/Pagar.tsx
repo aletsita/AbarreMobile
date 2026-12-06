@@ -21,7 +21,7 @@ const SLOW_MS = 25000;
 // Pantalla de pago dentro de la app. Stripe pinta el formulario de la tarjeta (con 3D Secure si el banco lo pide);
 // al terminar se pregunta al servidor hasta que confirma el pago y se pasa al pedido con su código para recoger.
 export default function Pagar() {
-  const { state: syncState, online } = useClientSync();
+  const { online } = useClientSync();
   const { id } = useParams<{ id: string }>();
   const { orders, pay, load } = useOrders();
   const order = orders.find((o) => o.id === id);
@@ -93,7 +93,7 @@ export default function Pagar() {
     return (
       <IonPage className="m-screen">
         <IonContent className="m-screen">
-          <ScreenHeader title="Pagar pedido" status={syncState} back="/cliente/pedidos" overlap="nada" />
+          <ScreenHeader title="Pagar pedido" back="/cliente/pedidos" overlap="nada" />
           <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} /></div>
           <EmptyState
             art="search"
@@ -111,7 +111,7 @@ export default function Pagar() {
   return (
     <IonPage className="m-screen">
       <IonContent className="m-screen">
-        <ScreenHeader title="Pagar pedido" status={syncState} back={finishing ? undefined : `/cliente/pedido-creado/${id}`} overlap="nada" />
+        <ScreenHeader title="Pagar pedido" back={finishing ? undefined : `/cliente/pedido-creado/${id}`} overlap="nada" />
         <div className="m-col cs-notice-wrap"><OfflineNotice show={!online} /></div>
         <div className="page-pad is-narrow stack cs-pay">
           <CheckoutSteps current={state === 'pagado' ? 2 : 1} />

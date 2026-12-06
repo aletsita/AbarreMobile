@@ -2,7 +2,6 @@ import { IonBackButton, IonButton, IonIcon } from '@ionic/react';
 import { arrowBack, cloudOfflineOutline } from 'ionicons/icons';
 import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { IsotipoMark } from './IsotipoMark';
-import { SyncPill, type SyncPillState } from './SyncPill';
 import './HeroHeader.css';
 import './Screen.css';
 
@@ -10,7 +9,6 @@ import './Screen.css';
 
 interface HeaderProps {
   title: string;
-  status: SyncPillState;
   // Botón de regresar (pantallas secundarias): a dónde va si no hay historial
   back?: string;
   // Lo que se encima al encabezado: la cápsula (52 px de azul abajo), la foto del producto (96 px) o nada
@@ -19,7 +17,7 @@ interface HeaderProps {
 
 // Encabezado azul: la barra del título se queda fija arriba y la parte de abajo (donde se encima la cápsula o
 // la foto) se desplaza con el contenido y pasa por debajo de la barra. Va dentro de IonContent.
-export function ScreenHeader({ title, status, back, overlap = 'capsula' }: HeaderProps) {
+export function ScreenHeader({ title, back, overlap = 'capsula' }: HeaderProps) {
   return (
     <>
       <header className={`sh is-${overlap}`}>
@@ -27,7 +25,6 @@ export function ScreenHeader({ title, status, back, overlap = 'capsula' }: Heade
         <div className="sh-row">
           {back && <IonBackButton className="sh-back" defaultHref={back} text="" icon={arrowBack} aria-label="Regresar" />}
           <h1>{title}</h1>
-          <SyncPill state={status} />
         </div>
       </header>
       {overlap !== 'nada' && <div className={`sh-ext is-${overlap}`} aria-hidden="true" />}
