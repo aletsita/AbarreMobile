@@ -95,7 +95,6 @@ function useNativeScanner({ enabled, paused = false, formats = PRODUCT_FORMATS, 
           if (!value || (value === last && Date.now() - lastAt <= 2500)) return;
           last = value;
           lastAt = Date.now();
-          navigator.vibrate?.(40);
           onCodeRef.current(value);
         });
         if (stopped) {
