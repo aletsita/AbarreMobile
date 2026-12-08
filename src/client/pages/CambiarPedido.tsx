@@ -3,7 +3,7 @@ import { addOutline, alertCircleOutline, checkmarkOutline, closeCircleOutline, r
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ApiError, errorMessage } from '../../api/errors';
-import { hasIssue, paidCredit, type CatalogProduct, type OrderConflict, type OrderItem } from '../../api/types';
+import { hasIssue, isPaid, paidCredit, type CatalogProduct, type OrderConflict, type OrderItem } from '../../api/types';
 import { OfflineNotice, ScreenHeader } from '../../components/Screen';
 import { EmptyState } from '../../components/EmptyState';
 import { money, normalize } from '../../data/models';
@@ -98,9 +98,9 @@ export default function CambiarPedido() {
     void refresh();
   }, []);
 
-  // El catálogo ya descuenta lo que este pedido tiene apartado (también lo agotado, que la caja sigue guardando):
-  // para sus propios productos se devuelve. Así, si la tienda vuelve a surtir lo agotado, se libera para elegirlo.
-  const own = (pid: string) => order?.items.find((i) => i.productId === pid)?.qty ?? 0;
+  // El catálogo ya descuenta lo que este pedido tiene apartado: para lo que sigue en el pedido se devuelve.
+  // Lo agotado ya no aparta nada (y su existencia quedó en 0): solo se puede volver a elegir si la tienda surtió más.
+  const own = (pid: string) => (missingIds.includes(pid) ? 0 : (order?.items.find((i) => i.productId === pid)?.qty ?? 0));
   const maxFor = (pid: string) => (byId(pid)?.stock ?? 0) + own(pid);
   const set = (pid: string, qty: number) =>
     setPicked((m) => {
@@ -110,14 +110,18 @@ export default function CambiarPedido() {
       return next;
     });
 
+  // Pedido pagado: lo que ya tenía conserva el precio con el que lo pagó (así lo cobra el servidor);
+  // lo nuevo va al precio actual
+  const paid = !!order && isPaid(order);
   const lines = useMemo(
     () =>
       Object.entries(picked).map(([pid, qty]) => {
         const p = byId(pid);
-        const item = order?.items.find((i) => i.productId === pid);
-        return { productId: pid, qty, price: p?.price ?? item?.price ?? 0 };
+        const item = order?.items.find((i) => i.productId === pid && !missingIds.includes(pid));
+        const price = paid && item ? item.price : (p?.price ?? item?.price ?? 0);
+        return { productId: pid, qty, price };
       }),
-    [picked, byId, order],
+    [picked, byId, order, paid, missingIds.join()],
   );
   const total = lines.reduce((t, l) => t + l.qty * l.price, 0);
   const count = lines.reduce((n, l) => n + l.qty, 0);
@@ -213,7 +217,7 @@ export default function CambiarPedido() {
                       return (
                         <Row
                           key={item.productId}
-                          product={p ?? { id: item.productId, name: item.name, category: '', price: item.price }}
+                          product={{ ...(p ?? { id: item.productId, name: item.name, category: '' }), price: paid ? item.price : (p?.price ?? item.price) }}
                           qty={picked[item.productId] ?? 0}
                           max={maxFor(item.productId)}
                           suggested={item.qty}

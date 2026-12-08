@@ -129,6 +129,8 @@ interface Op {
   title: string;
   detail: string;
   at: number;
+  // Se hizo con conexión: la pantalla ya avisó «agregado/guardado», así que al subir no se vuelve a avisar
+  quiet?: boolean;
   // Lo que se ve en el celular mientras no sube
   product?: Product;
   qty?: number;
@@ -154,6 +156,7 @@ export interface PendingItem {
 }
 
 export interface UploadReport {
+  // Cuántas subieron de las que se guardaron sin conexión (las hechas con conexión ya se avisaron en su pantalla)
   count: number;
   at: number;
   rejected: { title: string; message: string }[];
@@ -529,7 +532,11 @@ export function AppProvider({ children, tiendaId = null }: { children: ReactNode
         setQueue((q) => q.filter((o) => !results.has(o.id)));
         const report = (estado: ResultadoOperacion['estado']) =>
           handled.filter((o) => results.get(o.id)!.estado === estado).map((o) => ({ title: o.title, message: results.get(o.id)!.mensaje ?? '' }));
-        if (handled.length) setLastUpload({ count: handled.length, at: Date.now(), rejected: report('rechazada'), warnings: report('con_advertencia') });
+        const rejected = report('rechazada');
+        const warnings = report('con_advertencia');
+        const offline = handled.filter((o) => !o.quiet).length;
+        // Solo se avisa lo que el usuario no vio confirmado: lo guardado sin conexión, lo rechazado y las advertencias
+        if (offline || rejected.length || warnings.length) setLastUpload({ count: offline, at: Date.now(), rejected, warnings });
         if (handled.some((o) => o.tipo === 'envio')) void loadSent();
         // Lo rechazado se había aplicado aquí: se vuelve a leer todo del servidor
         if (handled.some((o) => results.get(o.id)!.estado === 'rechazada')) void pull(true);
@@ -554,7 +561,7 @@ export function AppProvider({ children, tiendaId = null }: { children: ReactNode
   const enqueue = useCallback(
     (op: Omit<Op, 'ocurridaEn' | 'at' | 'id'> & { id?: string }) => {
       const at = Date.now();
-      setQueue((q) => [...q, { ...op, id: op.id ?? uid(), ocurridaEn: iso(at), at }]);
+      setQueue((q) => [...q, { ...op, id: op.id ?? uid(), ocurridaEn: iso(at), at, quiet: navigator.onLine }]);
       if (navigator.onLine) window.setTimeout(() => void flush(), 0);
       return navigator.onLine ? ('enviado' as const) : ('pendiente' as const);
     },

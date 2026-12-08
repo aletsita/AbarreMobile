@@ -33,6 +33,7 @@ import {
   isPaidOnline,
   ORDER_NEXT_ACTION,
   ORDER_STATUS_LABEL,
+  refundNote,
   reservedStock,
   type PickupOrder,
 } from "../../../data/pickup";
@@ -298,6 +299,7 @@ export default function Orders() {
     const rest = o.items.length - PREVIEW_ITEMS;
     const missing = !o.issue && shortage(o);
     const unsynced = unsyncedOrders.includes(o.id);
+    const refund = refundNote(o);
     return (
       <li key={o.id} className={`mo-card ${o.issue ? "is-waiting" : ""}`}>
         {/* Folio, hora y forma de pago arriba; luego el avance */}
@@ -383,6 +385,12 @@ export default function Orders() {
               El cliente cambió productos
             </span>
           )}
+          {refund && (
+            <span className={`mo-flag ${refund.manual ? "is-warn" : "is-edited"}`}>
+              <IonIcon icon={refund.manual ? warningOutline : globeOutline} aria-hidden="true" />
+              {refund.text}
+            </span>
+          )}
         </div>
         {/* «Problema» a un lado de la acción principal; si el pedido espera al cliente, queda solo */}
         <div className={`mo-buttons ${o.issue ? "is-solo" : ""}`}>
@@ -463,14 +471,14 @@ export default function Orders() {
                 type="button"
                 role="tab"
                 aria-selected={view === f.id}
-                className={`mo-filter is-${f.id} ${view === f.id ? "is-active" : ""}`}
+                className={`mo-filter is-${f.id} ${view === f.id ? "is-active" : ""} ${count(f.id) === 0 ? "is-zero" : ""}`}
                 onClick={() => setChosen(f.id)}
               >
-                <span className="mo-dot" aria-hidden="true" />
-                <span className="mo-filter-foot">
+                <span className="mo-filter-count">
+                  <span className="mo-dot" aria-hidden="true" />
                   <strong>{count(f.id)}</strong>
-                  <span>{f.label}</span>
                 </span>
+                <span className="mo-filter-label">{f.label}</span>
               </button>
             ))}
           </div>
