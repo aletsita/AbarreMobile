@@ -99,7 +99,6 @@ export function useBarcodeCamera({ enabled, paused = false, formats = PRODUCT_FO
             if (value && (value !== last || Date.now() - lastAt > 2500)) {
               last = value;
               lastAt = Date.now();
-              navigator.vibrate?.(40);
               onCodeRef.current(value);
             }
           } catch {

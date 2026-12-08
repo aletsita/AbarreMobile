@@ -3,6 +3,7 @@ import { cameraOutline, checkmarkCircle, closeOutline, flashlight, flashlightOut
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { createRepeatGuard } from '../../domain/scanGuard';
+import { scanBeep } from './beep';
 import { nativeScanner, useScanner } from './scanner';
 import './ScannerView.css';
 
@@ -28,6 +29,7 @@ export function ScannerView({ enabled, paused, onCode, hint = 'Apunta al código
     formats,
     onCode: (code) => {
       if (!guard.current.accept(code)) return;
+      scanBeep();
       setHits((n) => n + 1);
       onCode(code.trim());
     },
