@@ -51,6 +51,9 @@ export function PaymentStatus({ order, hero }: { order: Order; hero?: boolean })
     </span>
   );
 
+  // Si ya se le devolvió una parte (cambió su pedido), al cancelar solo falta devolver el resto
+  const remaining = Math.max(0, Math.round(((p.amount ?? order.total) - (p.refundDue ?? 0)) * 100) / 100);
+
   switch (p.status) {
     case 'pendiente_de_pago':
       return (
@@ -116,8 +119,9 @@ export function PaymentStatus({ order, hero }: { order: Order; hero?: boolean })
           <h2>{p.status === 'reembolsado' ? 'Te devolvimos tu dinero' : 'Te devolveremos tu dinero'}</h2>
           <p>
             {p.status === 'reembolsado'
-              ? `Se reembolsaron ${money(p.amount ?? order.total)} a tu tarjeta.`
-              : `Tu pedido no se pudo surtir. La tienda devolverá ${money(p.amount ?? order.total)} a tu tarjeta; puede tardar algunos días en verse.`}
+              ? `Se reembolsaron ${money(remaining)} a tu tarjeta.`
+              : `Tu pedido no se pudo surtir. La tienda devolverá ${money(remaining)} a tu tarjeta; puede tardar algunos días en verse.`}
+            {!!p.refundDue && ` Antes ya se te habían devuelto ${money(p.refundDue)} por cambiar tu pedido.`}
           </p>
         </section>
       );

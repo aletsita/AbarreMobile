@@ -75,7 +75,7 @@ Cuando cambia la existencia o lo apartado (venta en caja, pedido, ajuste), el SS
 | `POST /pedidos/:id/pagar` | Reintentar el pago. Si la sesión anterior sigue abierta regresa la misma (no se cobra dos veces); si venció o falló, abre otra. `409 sin-stock` si ya no alcanza |
 | `POST /pagos/webhook` | Solo para Stripe. Firma `Stripe-Signature` (HMAC-SHA256 con `STRIPE_WEBHOOK_SECRET`, tolerancia 5 min); sin firma válida, `400`. Un evento repetido responde `200 { repetido: true }` y no cambia nada |
 | `GET /pagos/regreso?estado=pagado\|cancelado` | Página a la que regresa Stripe; solo dice «regresa a la app» (la confirmación es el webhook) |
-| `POST /pedidos/:id/cambiar` | `{ items: { productId, qty }[] }` para un pedido con aviso (`issue`). Regresa el mismo pedido con los productos nuevos. `409 sin-aviso` si no tiene aviso, `409 pedido-cambio` si no alcanza la existencia |
+| `POST /pedidos/:id/cambiar` | `{ items: { productId, qty }[] }` para un pedido con aviso (`issue`). Regresa el mismo pedido con los productos nuevos. `409 sin-aviso` si no tiene aviso, `409 pedido-cambio` si no alcanza la existencia, `409 excede-pagado` (`{ total, credit }`) si el pedido está pagado y el cambio pasa de lo que tiene pagado |
 | `POST /pedidos/:id/cancelar` | El cliente cancela un pedido con aviso. Queda `cancelado` con `reason: 'cliente'` |
 | `POST /pedidos/:id/resolver` | `{ accion: 'quitar' \| 'reemplazar' }` para pasar al historial un pedido cancelado por la tienda. `409` si no está cancelado |
 | `GET /pedidos/eventos?token=…` | Server-Sent Events: evento `pedido` con el pedido completo cada vez que cambia, `tienda` (abierta o cerrada) e `inventario` |
@@ -93,7 +93,9 @@ Cuando cambia la existencia o lo apartado (venta en caja, pedido, ajuste), el SS
 **Pago en línea (obligatorio).** La tarjeta se escribe en la página de Stripe: no pasa por la app ni por el servidor. El pedido nace con `payment.status: 'pendiente_de_pago'` y no aparta nada. Cuando llega el webhook firmado `checkout.session.completed` (pagado):
 - si alcanza la existencia, se aparta en el mismo paso, queda `pagado` con `paidAt`, `amount` y la referencia de Stripe, el servidor genera el `pickupCode` y lo manda a la caja (`ORDER_RECEIVED`);
 - si ya no alcanza, el pedido queda `cancelado` (`reason: 'sin-existencia'`) y el pago `por_reembolsar` (el reembolso se hace a mano en Stripe).
-`checkout.session.expired` deja el pago `fallido`: el cliente puede reintentar. Un pedido pagado que se cancela (por el cliente o la tienda) queda `por_reembolsar`. Un pedido pagado no se puede cambiar (`409 pedido-pagado`).
+`checkout.session.expired` deja el pago `fallido`: el cliente puede reintentar. Un pedido pagado que se cancela (por el cliente o la tienda) queda `por_reembolsar`. Un pedido pagado sí se puede cambiar cuando tiene aviso: el cambio no puede pasar de lo que tiene pagado (`amount − refundDue`), lo que ya tenía conserva el precio con el que lo pagó y la diferencia se devuelve sola a la tarjeta con un reembolso parcial de Stripe (`refundDue` sube; `refundPending` mientras Stripe no lo acepta, se reintenta cada 20 s; `refundFailed` si Stripe lo rechazó y la tienda debe devolverlo a mano). Si después se cancela, queda `por_reembolsar` solo lo que falta (`amount − refundDue`).
+
+Cuando la tienda marca un producto como agotado (`POST /gestion/pedidos/:id/agotado`), su existencia queda en 0 con un ajuste de inventario y esa línea deja de apartar: el cliente solo puede volver a elegirlo si la tienda surte más.
 
 Pedido:
 
@@ -101,7 +103,7 @@ Pedido:
 { id, folio: 'P-0006', status: 'pendiente' | 'preparando' | 'listo' | 'entregado' | 'cancelado', items, total, note, createdAt,
   history: { status, at }[],
   pickupCode?,                                                                     // solo con el pago confirmado
-  payment?: { method: 'en_linea', status: 'pendiente_de_pago' | 'pagado' | 'fallido' | 'por_reembolsar' | 'reembolsado', amount?, paidAt? },
+  payment?: { method: 'en_linea', status: 'pendiente_de_pago' | 'pagado' | 'fallido' | 'por_reembolsar' | 'reembolsado', amount?, paidAt?, refundDue?, refundPending, refundFailed },
   paymentClientSecret?,                                                            // sesión de pago embebida (Stripe), mientras falta pagar
   issue?: { missing: string[], at },                                               // se agotó algo: espera al cliente
   editedAt?,                                                                       // el cliente cambió productos

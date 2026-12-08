@@ -67,37 +67,6 @@ html.theme-dark .m-screen {
 .m-hero .conn-badge.is-online { background: #e3f3e8; color: #166534; }
 .m-hero .conn-badge.is-offline { background: #f4f6fa; color: #5f6672; }
 
-/* ---------- Barra de segmentos encimada al encabezado (modos del Escáner y pestañas de Actividad) ---------- */
-.m-segbar { position: relative; z-index: 2; margin: -28px 16px 0; padding: 6px; border-radius: 999px; background: var(--m-surface); box-shadow: var(--m-shadow); }
-.m-segbar ion-segment { --background: transparent; display: flex; width: 100%; overflow-x: auto; scrollbar-width: none; }
-.m-segbar ion-segment::-webkit-scrollbar { display: none; }
-.m-segbar ion-segment-button {
-  --indicator-color: transparent;
-  --indicator-box-shadow: none;
-  --background: transparent;
-  --background-checked: transparent;
-  --background-hover: transparent;
-  --color: var(--m-muted);
-  --color-checked: #fff;
-  --border-radius: 999px;
-  --padding-start: 10px;
-  --padding-end: 10px;
-  flex: 1 1 0;
-  min-width: max-content;
-  min-height: 48px;
-  margin: 0;
-  border-radius: 999px;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-  white-space: nowrap;
-}
-.m-segbar ion-segment-button.segment-button-checked { background: var(--m-grad-v); box-shadow: var(--m-shadow-active); font-weight: 700; }
-.m-segbar ion-segment-button ion-icon { margin-inline-end: 6px; font-size: 20px; }
-.m-segbar ion-segment-button.ion-focused { outline: 2px solid var(--m-blue); outline-offset: 2px; }
-
-
 /* ---------- Pestañas en cápsula encimadas al encabezado, con contador (Actividad) ---------- */
 .m-tabs { position: relative; z-index: 2; display: flex; gap: 4px; margin: -28px 16px 0; padding: 6px; border-radius: 999px; background: var(--m-surface); box-shadow: var(--m-shadow); }
 .m-tab { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding: 0 6px; border: 0; border-radius: 999px; background: transparent; color: #6b7280; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
@@ -170,5 +139,4 @@ html.theme-dark .m-tab-count { background: var(--m-bg); }
 /* ---------- Pantallas muy angostas ---------- */
 @media (max-width: 359px) {
   .m-hero-top h1 { font-size: 24px; line-height: 32px; }
-  .m-segbar ion-segment-button { font-size: 14px; }
 }
