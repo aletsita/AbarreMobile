@@ -55,6 +55,8 @@ export interface OrderPayment {
   status: PaymentStatus;
   amount?: number; // lo que cobró el proveedor
   refundDue?: number; // lo que sobró tras cambiar el pedido (se agotó algo) y se devuelve a la tarjeta
+  refundPending?: boolean; // alguna devolución todavía no la acepta Stripe (el servidor la reintenta)
+  refundFailed?: boolean; // Stripe rechazó alguna devolución: la tienda la hace a mano
   paidAt?: string;
 }
 

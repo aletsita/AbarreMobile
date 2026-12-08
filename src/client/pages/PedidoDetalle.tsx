@@ -4,7 +4,7 @@ import { alertCircleOutline, cashOutline, checkmarkOutline, closeCircleOutline, 
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ApiError, errorMessage } from '../../api/errors';
-import { awaitingPayment, hasIssue, isPaid, ORDER_STEPS, STATUS_LABEL, type Order, type OrderStatus } from '../../api/types';
+import { awaitingPayment, hasIssue, isPaid, ORDER_STEPS, paidCredit, STATUS_LABEL, type Order, type OrderStatus } from '../../api/types';
 import { OfflineNotice, ScreenHeader } from '../../components/Screen';
 import { EmptyState } from '../../components/EmptyState';
 import { money } from '../../data/models';
@@ -34,7 +34,9 @@ function IssueNotice({ order }: { order: Order }) {
   const missingIds = order.issue?.missing ?? [];
   const missing = order.items.filter((i) => missingIds.includes(i.productId));
   const kept = order.items.filter((i) => !missingIds.includes(i.productId));
-  const missingTotal = missing.reduce((t, i) => t + i.price * i.qty, 0);
+  // Pagado: se le devuelve lo que tiene pagado menos lo que se queda (lo que ya tenía conserva su precio)
+  const credit = paidCredit(order);
+  const refund = credit === null ? 0 : Math.max(0, credit - kept.reduce((t, i) => t + i.price * i.qty, 0));
 
   const run = async (fn: () => Promise<Order>, done: string) => {
     setBusy(true);
@@ -52,7 +54,7 @@ function IssueNotice({ order }: { order: Order }) {
     void showAlert({
       tone: 'info',
       title: 'Quitar lo agotado',
-      message: `Tu pedido seguirá con ${kept.length} ${kept.length === 1 ? 'producto' : 'productos'}.${isPaid(order) ? ` Te devolvemos ${money(missingTotal)} a tu tarjeta.` : ''}`,
+      message: `Tu pedido seguirá con ${kept.length} ${kept.length === 1 ? 'producto' : 'productos'}.${refund > 0 ? ` Te devolvemos ${money(refund)} a tu tarjeta.` : ''}`,
       primary: 'Quitar y seguir',
       secondary: 'Volver',
     }).then((ok) => ok && void run(() => change(order.id, kept.map((i) => ({ productId: i.productId, qty: i.qty }))), 'Listo. La tienda sigue con tu pedido.'));

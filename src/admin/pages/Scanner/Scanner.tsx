@@ -4,10 +4,7 @@ import {
   IonContent,
   IonFooter,
   IonIcon,
-  IonLabel,
   IonPage,
-  IonSegment,
-  IonSegmentButton,
   IonToggle,
   IonToolbar,
   useIonRouter,
@@ -31,7 +28,7 @@ import {
   searchOutline,
   trashOutline,
 } from 'ionicons/icons';
-import { useRef, useState } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { HeroHeader } from '../../../components/HeroHeader';
 import { useAppAlert } from '../../../components/AppAlert';
 import { BarcodeSearch } from '../../components/BarcodeSearch';
@@ -178,6 +175,12 @@ export default function Scanner() {
   const batchPieces = batch.reduce((n, l) => n + l.qty, 0);
   const registerLive = isLive('panel');
 
+  const modes: [ScanMode, string, string][] = [
+    ...(can.sell ? [['vender', 'Vender', cartOutline] as [ScanMode, string, string]] : []),
+    ...(can.inventory ? [['inventario', 'Inventario', archiveOutline] as [ScanMode, string, string]] : []),
+    ['consultar', 'Consultar', searchOutline],
+  ];
+
   const cameraHint = mode === 'vender' && onScreen ? `Se agrega a ${accountLabel(onScreen)}` : MODE_HINT[mode];
 
   return (
@@ -223,27 +226,22 @@ export default function Scanner() {
             )}
           </HeroHeader>
 
-          {/* Modos, encimados al encabezado */}
-          <div className="m-segbar">
-            <IonSegment value={mode} onIonChange={(e) => setMode(e.detail.value as ScanMode)} className="scan-modes" aria-label="Modo del escáner">
-              {can.sell && (
-                <IonSegmentButton value="vender" layout="icon-start">
-                  <IonIcon icon={cartOutline} />
-                  <IonLabel>Vender</IonLabel>
-                </IonSegmentButton>
-              )}
-              {/* Según la API, las entradas de inventario son de Dueño e Inventario */}
-              {can.inventory && (
-                <IonSegmentButton value="inventario" layout="icon-start">
-                  <IonIcon icon={archiveOutline} />
-                  <IonLabel>Inventario</IonLabel>
-                </IonSegmentButton>
-              )}
-              <IonSegmentButton value="consultar" layout="icon-start">
-                <IonIcon icon={searchOutline} />
-                <IonLabel>Consultar</IonLabel>
-              </IonSegmentButton>
-            </IonSegment>
+          {/* Modos, encimados al encabezado. Columnas iguales que siempre caben: en pantallas angostas el
+              ícono va arriba del nombre en lugar de recortarlo. Las entradas de inventario son de Dueño e Inventario. */}
+          <div className="scan-modes" role="radiogroup" aria-label="Modo del escáner" style={{ '--scan-modes': modes.length } as CSSProperties}>
+            {modes.map(([value, label, icon]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={mode === value}
+                className={`scan-mode ${mode === value ? 'is-active' : ''}`}
+                onClick={() => setMode(value)}
+              >
+                <IonIcon icon={icon} aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            ))}
           </div>
 
           <div className="scan-camera">

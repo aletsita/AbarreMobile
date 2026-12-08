@@ -33,6 +33,7 @@ import {
   isPaidOnline,
   ORDER_NEXT_ACTION,
   ORDER_STATUS_LABEL,
+  refundNote,
   reservedStock,
   type PickupOrder,
 } from "../../../data/pickup";
@@ -298,6 +299,7 @@ export default function Orders() {
     const rest = o.items.length - PREVIEW_ITEMS;
     const missing = !o.issue && shortage(o);
     const unsynced = unsyncedOrders.includes(o.id);
+    const refund = refundNote(o);
     return (
       <li key={o.id} className={`mo-card ${o.issue ? "is-waiting" : ""}`}>
         {/* Folio, hora y forma de pago arriba; luego el avance */}
@@ -381,6 +383,12 @@ export default function Orders() {
             <span className="mo-flag is-edited">
               <IonIcon icon={createOutline} aria-hidden="true" />
               El cliente cambió productos
+            </span>
+          )}
+          {refund && (
+            <span className={`mo-flag ${refund.manual ? "is-warn" : "is-edited"}`}>
+              <IonIcon icon={refund.manual ? warningOutline : globeOutline} aria-hidden="true" />
+              {refund.text}
             </span>
           )}
         </div>
