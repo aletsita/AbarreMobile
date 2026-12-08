@@ -1,5 +1,5 @@
 import { IonButton, IonContent, IonFooter, IonIcon, IonPage, IonToolbar, useIonRouter, useIonToast, useIonViewDidEnter, useIonViewWillLeave } from '@ionic/react';
-import { cardOutline, cashOutline, checkmarkCircle, checkmarkDone, globeOutline, keypadOutline, qrCodeOutline, refreshOutline, swapHorizontalOutline, walletOutline } from 'ionicons/icons';
+import { cardOutline, cashOutline, checkmarkCircle, checkmarkDone, globeOutline, keypadOutline, qrCodeOutline, swapHorizontalOutline, walletOutline } from 'ionicons/icons';
 import { useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAppAlert } from '../../../components/AppAlert';
@@ -303,17 +303,6 @@ export default function Deliver() {
                 </FormCard>
               )}
 
-              <button
-                type="button"
-                className="dl-restart"
-                onClick={() => {
-                  setVerified(undefined);
-                  setMode('camara');
-                }}
-              >
-                <IonIcon icon={refreshOutline} aria-hidden="true" />
-                No es este pedido · escanear otro
-              </button>
             </div>
           )}
         </div>
