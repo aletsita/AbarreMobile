@@ -471,14 +471,14 @@ export default function Orders() {
                 type="button"
                 role="tab"
                 aria-selected={view === f.id}
-                className={`mo-filter is-${f.id} ${view === f.id ? "is-active" : ""}`}
+                className={`mo-filter is-${f.id} ${view === f.id ? "is-active" : ""} ${count(f.id) === 0 ? "is-zero" : ""}`}
                 onClick={() => setChosen(f.id)}
               >
-                <span className="mo-dot" aria-hidden="true" />
-                <span className="mo-filter-foot">
+                <span className="mo-filter-count">
+                  <span className="mo-dot" aria-hidden="true" />
                   <strong>{count(f.id)}</strong>
-                  <span>{f.label}</span>
                 </span>
+                <span className="mo-filter-label">{f.label}</span>
               </button>
             ))}
           </div>
